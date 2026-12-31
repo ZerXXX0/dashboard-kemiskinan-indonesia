@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kemiskinan di Indonesia menurut Provinsi, 2015–2026</title>
+  <meta name="description" content="Dashboard interaktif tingkat dan jumlah penduduk miskin di 38 provinsi Indonesia, berdasarkan data BPS 2015–2026.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="kepala">
+    <h1>Kemiskinan di Indonesia menurut Provinsi</h1>
+    <p>Data BPS, kondisi Maret 2015–2026. Pilih tahun dan provinsi, atau klik batang dan titik pada grafik.</p>
+  </header>
+
+  <main>
+    <form class="filter" aria-label="Filter dashboard">
+      <label for="pilih-tahun">Tahun
+        <select id="pilih-tahun"></select>
+      </label>
+      <label for="pilih-provinsi">Wilayah
+        <select id="pilih-provinsi"></select>
+      </label>
+      <button type="button" id="tombol-reset">Atur ulang</button>
+    </form>
+
+    <section class="kpi" aria-label="Angka utama">
+      <div class="kartu kpi-utama">
+        <h2>Tingkat kemiskinan</h2>
+        <p class="angka" id="kpi-persen"></p>
+        <p class="selisih" id="kpi-persen-selisih"></p>
+      </div>
+      <div class="kartu kpi-jumlah">
+        <h2>Penduduk miskin</h2>
+        <p class="angka" id="kpi-jumlah"></p>
+        <p class="selisih" id="kpi-jumlah-selisih"></p>
+      </div>
+      <div class="kartu">
+        <h2><span class="kunci kota"></span>Perkotaan</h2>
+        <p class="angka" id="kpi-kota"></p>
+        <p class="selisih">penduduk kota yang miskin</p>
+      </div>
+      <div class="kartu">
+        <h2><span class="kunci desa"></span>Perdesaan</h2>
+        <p class="angka" id="kpi-desa"></p>
+        <p class="selisih">penduduk desa yang miskin</p>
+      </div>
+    </section>
+
+    <div class="grafik">
+      <section class="kartu tren">
+        <h2 id="judul-tren"></h2>
+        <p class="keterangan">Persentase penduduk miskin per tahun. Klik legenda untuk menyembunyikan garis.</p>
+        <div class="kanvas"><canvas id="grafik-tren" role="img" aria-label="Grafik garis tingkat kemiskinan per tahun: total, perkotaan, dan perdesaan"></canvas></div>
+        <p class="catatan" id="catatan-tren"></p>
+      </section>
+
+      <section class="kartu peringkat">
+        <h2 id="judul-peringkat"></h2>
+        <p class="keterangan" id="ket-peringkat"></p>
+        <div class="kanvas"><canvas id="grafik-peringkat" role="img" aria-label="Grafik batang peringkat tingkat kemiskinan tiap provinsi"></canvas></div>
+      </section>
+
+      <section class="kartu pulau">
+        <h2 id="judul-pulau"></h2>
+        <p class="keterangan" id="ket-pulau"></p>
+        <div class="kanvas"><canvas id="grafik-pulau" role="img" aria-label="Grafik donat pembagian jumlah penduduk miskin menurut kelompok pulau"></canvas></div>
+      </section>
+
+      <section class="kartu kotadesa">
+        <h2 id="judul-kotadesa"></h2>
+        <p class="keterangan" id="ket-kotadesa"></p>
+        <div class="kanvas"><canvas id="grafik-kotadesa" role="img" aria-label="Grafik sebar tingkat kemiskinan perkotaan dan perdesaan tiap provinsi"></canvas></div>
+      </section>
+    </div>
+
+    <details class="kartu">
+      <summary id="judul-tabel"></summary>
+      <div class="gulir">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Provinsi</th>
+              <th scope="col">Total (%)</th>
+              <th scope="col">Perkotaan (%)</th>
+              <th scope="col">Perdesaan (%)</th>
+              <th scope="col">Penduduk miskin (ribu jiwa)</th>
+            </tr>
+          </thead>
+          <tbody id="isi-tabel"></tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    <h2>Sumber data</h2>
+    <ul>
+      <li>Badan Pusat Statistik (BPS), <a href="https://www.bps.go.id/id/statistics-table/2/MTkyIzI=/persentase-penduduk-miskin--p0--menurut-provinsi-dan-daerah.html">Persentase Penduduk Miskin (P0) Menurut Provinsi dan Daerah</a></li>
+      <li>Badan Pusat Statistik (BPS), <a href="https://www.bps.go.id/id/statistics-table/2/MTg1IzI=/jumlah-penduduk-miskin--ribu-jiwa--menurut-provinsi-dan-daerah.html">Jumlah Penduduk Miskin (Ribu Jiwa) Menurut Provinsi dan Daerah</a></li>
+    </ul>
+    <p>Diakses 31 Desember 2026. Sebelum 2024, angka Papua dan Papua Barat mencakup wilayah yang kini menjadi provinsi baru, sehingga tidak bisa dibandingkan langsung dengan angka 2024 ke atas. DKI Jakarta tidak memiliki angka perdesaan.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+:root {
+  color-scheme: light;
+  --latar: #f9f9f9;
+  --kartu: #ffffff;
+  --teks: #191919;
+  --teks-kedua: #666666;
+  --garis: #e7e7e7;
+  --biru: #257de0;
+  --kota: #00b894;
+  --desa: #f47230;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 1280px;
+  padding: 32px 24px 48px;
+  background: var(--latar);
+  color: var(--teks);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h1 { margin: 0; font-size: 2rem; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { margin: 0; font-size: 1.0625rem; line-height: 1.35; }
+p { margin: 0; }
+a { color: #1b64be; }
+
+.kepala p { margin-top: 8px; color: var(--teks-kedua); max-width: 70ch; }
+
+/* Filter */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+.filter label { display: grid; gap: 4px; font-size: 0.875rem; color: var(--teks-kedua); }
+.filter select,
+.filter button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #c2c2c2;
+  border-radius: 8px;
+  background: var(--kartu);
+  color: var(--teks);
+  font: inherit;
+  font-size: 1rem;
+}
+.filter button { cursor: pointer; }
+.filter button:hover, .filter select:hover { border-color: var(--teks-kedua); }
+:focus-visible { outline: 2px solid var(--biru); outline-offset: 2px; }
+
+/* Kartu */
+.kartu {
+  min-width: 0;
+  padding: 20px;
+  background: var(--kartu);
+  border: 1px solid var(--garis);
+  border-radius: 12px;
+  animation: muncul 0.5s ease-out both;
+}
+@keyframes muncul {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Angka utama */
+.kpi { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.kpi .kartu { display: flex; flex-direction: column; justify-content: space-between; }
+.kpi h2 { font-size: 0.9375rem; font-weight: 500; color: var(--teks-kedua); }
+.angka { font-size: 2rem; font-weight: 600; line-height: 1.2; }
+.kpi-utama .angka { font-size: 3.25rem; line-height: 1.1; }
+.selisih { font-size: 0.875rem; color: var(--teks-kedua); }
+.kunci { display: inline-block; width: 14px; height: 4px; margin-right: 8px; border-radius: 2px; vertical-align: middle; }
+.kunci.kota { background: var(--kota); }
+.kunci.desa { background: var(--desa); }
+
+/* Grafik: peringkat mengisi kolom kiri, tiga grafik lain di kolom kanan */
+.grafik {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "peringkat tren"
+    "peringkat pulau"
+    "peringkat kotadesa";
+  gap: 16px;
+}
+.tren { grid-area: tren; }
+.peringkat { grid-area: peringkat; display: flex; flex-direction: column; }
+.pulau { grid-area: pulau; }
+.kotadesa { grid-area: kotadesa; }
+
+.keterangan { margin-top: 4px; font-size: 0.875rem; color: var(--teks-kedua); }
+.catatan { margin-top: 8px; font-size: 0.8125rem; color: var(--teks-kedua); }
+.catatan:empty { display: none; }
+
+.kanvas { position: relative; height: 280px; margin-top: 12px; }
+.peringkat .kanvas { flex: 1; min-height: 900px; }
+.kotadesa .kanvas { height: 340px; }
+
+/* Tabel */
+details { margin-top: 16px; }
+summary { min-height: 24px; font-weight: 600; cursor: pointer; }
+.gulir { overflow-x: auto; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--garis); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+thead th { color: var(--teks-kedua); font-weight: 500; vertical-align: bottom; }
+tbody th { font-weight: 400; }
+tr.terpilih > * { font-weight: 600; background: #eef5fd; }
+
+footer { margin-top: 32px; font-size: 0.875rem; color: var(--teks-kedua); }
+footer h2 { font-size: 0.9375rem; color: var(--teks); }
+footer ul { margin: 8px 0; padding-left: 20px; }
+footer p { max-width: 80ch; }
+
+@media (max-width: 860px) {
+  body { padding: 20px 16px 40px; }
+  h1 { font-size: 1.5rem; }
+  .kpi { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kpi-utama, .kpi-jumlah { grid-column: 1 / -1; }
+  .kpi-utama .angka { font-size: 3rem; }
+  .angka { font-size: 1.625rem; }
+  .grafik {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "tren" "peringkat" "pulau" "kotadesa";
+    gap: 12px;
+  }
+  .kartu { padding: 16px; }
+  .peringkat .kanvas { flex: none; height: 860px; min-height: 0; }
+  .pulau .kanvas { height: 340px; }
+  .filter label { flex: 1 1 130px; }
+  .filter select { width: 100%; }
+  th, td { padding: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kartu { animation: none; }
+}
