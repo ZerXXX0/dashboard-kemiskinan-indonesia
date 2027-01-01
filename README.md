@@ -2,7 +2,7 @@
 
 > Tingkat dan jumlah penduduk miskin di 38 provinsi Indonesia tahun 2015–2026 (kondisi Maret), dari data Badan Pusat Statistik (BPS).
 
-🌐 Demo: https://visdat-tugas-besar.vercel.app
+🌐 Demo: https://dashboard-kemiskinan-indonesia.vercel.app
 
 ## Isi Dashboard
 - Chart 1: Tren kemiskinan (line): persentase penduduk miskin per tahun, untuk total, perkotaan, dan perdesaan
