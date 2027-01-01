@@ -145,6 +145,16 @@ h1 em { color: #67835a; font-family: Georgia, "Times New Roman", serif; font-wei
 .kanvas { position: relative; height: 270px; margin-top: 20px; }
 .peringkat .kanvas { flex: 1; min-height: 1080px; }
 .kotadesa .kanvas { height: 310px; }
+.konteks-bps { margin-top: 20px; }
+.konteks-kepala { display: flex; align-items: end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.konteks-kepala > div { flex: 1 1 320px; min-width: 0; }
+.konteks-pilih { display: grid; gap: 5px; font-size: .8125rem; font-weight: 600; color: var(--teks-kedua); }
+.konteks-pilih select { min-height: 44px; appearance: none; border: 1px solid #d7dfd3; border-radius: 6px; padding: 9px 34px 9px 12px; color: var(--teks); background: #fcfdfb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235a6c58' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center; font-size: .875rem; cursor: pointer; }
+.konteks-pilih select:hover { border-color: #7b9573; background-color: #f3f6ef; }
+.konteks-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 24px; margin-top: 22px; }
+.konteks-panel { min-width: 0; }
+.konteks-panel h4 { margin: 0; font-size: .9375rem; font-weight: 600; color: var(--teks); }
+.konteks-panel .kanvas { height: 290px; margin-top: 12px; }
 .tabel-data { margin-top: 20px; }
 summary { min-height: 26px; font-size: .9375rem; font-weight: 600; cursor: pointer; }
 summary::marker { color: #56734d; }
@@ -224,6 +234,8 @@ dd { margin: 5px 0 0; font-size: .875rem; color: #5c6c53; }
   .area-dashboard { padding-block: 48px; }
   .judul-bagian > p { display: none; }
   .grafik { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tren" "peringkat" "pulau" "kotadesa"; }
+  .konteks-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .konteks-pilih, .konteks-pilih select { width: 100%; }
   .peringkat .kanvas { flex: none; height: 1040px; min-height: 0; }
   .kanvas { height: 300px; }
   .kotadesa .kanvas { height: 340px; }
