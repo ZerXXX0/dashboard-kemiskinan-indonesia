@@ -22,13 +22,17 @@
 Catatan: data tersedia untuk 34 provinsi sampai 2023 dan 38 provinsi mulai 2024, setelah pemekaran Papua. DKI Jakarta tidak memiliki angka perdesaan.
 
 ## Cara Jalankan di Lokal
-Buka `index.html` langsung di browser (atau pakai Live Server di VS Code). Perlu koneksi internet karena Chart.js dimuat dari CDN.
+Buka `index.html` langsung melalui browser atau jalankan dengan Live Server. Server HTTP membaca `data.csv`, sedangkan pembukaan langsung memakai salinan lokal `data-lokal.js`. Chart.js dimuat dari CDN.
 
 ## Struktur File
 - `index.html`: halaman utama
 - `style.css`: tampilan
-- `data.js`: data BPS dalam bentuk array
-- `app.js`: logika chart dan filter
+- `data.csv`: dataset BPS yang digunakan melalui HTTP
+- `data-lokal.js`: salinan dataset untuk membuka dashboard tanpa server
+- `data.js` dan `dashboard-umum.js`: pemuatan data, konfigurasi, dan fungsi bersama
+- `app.js`: grafik lain, KPI, tabel, dan pembaruan dashboard
+- `grafik-peringkat.js` dan `filter.js`: grafik peringkat, filter, dan reset
+- `uji-anggota-3.html`: halaman uji grafik peringkat dan filter
 - `ui.js`: konteks filter dan pesan kegagalan pemuatan grafik
 - `assets/`: favicon serta foto dokumenter dengan sumber di bagian lisensi
 

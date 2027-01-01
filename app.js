@@ -1,15 +1,3 @@
-// Logika dashboard. Data (TAHUN, INDONESIA, PROVINSI) berasal dari data.js.
-
-const WARNA = {
-  total: '#3e7055',
-  kota: '#4d8497',
-  desa: '#ba7947',
-  redup: '#d3dfcd',
-  teks: '#23382e',
-  teksKedua: '#627168',
-  garis: '#e1e7df',
-  kartu: '#ffffff',
-};
 // Warna tetap per kelompok pulau, berbeda dari warna perkotaan dan perdesaan.
 const WARNA_PULAU = {
   'Jawa': '#257de0',
@@ -20,44 +8,6 @@ const WARNA_PULAU = {
   'Kalimantan': '#ec4647',
 };
 const PULAU = Object.keys(WARNA_PULAU);
-const TANPA_GERAK = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// Pilihan pengguna saat ini. i = posisi tahun di dalam array TAHUN.
-const pilihan = { i: TAHUN.length - 1, wilayah: 'Indonesia' };
-
-const el = (id) => document.getElementById(id);
-const angka = (n, desimal = 2) =>
-  n.toLocaleString('id-ID', { minimumFractionDigits: desimal, maximumFractionDigits: desimal });
-const persen = (n) => (n === null ? 'tidak ada' : angka(n) + '%');
-const orang = (ribu) => (ribu >= 1000 ? angka(ribu / 1000) + ' juta' : angka(ribu, 1) + ' ribu');
-
-const cariWilayah = (nama) => (nama === 'Indonesia' ? INDONESIA : PROVINSI.find((p) => p.nama === nama));
-// Hanya provinsi yang punya angka pada tahun terpilih (34 sebelum 2024, 38 sesudahnya).
-const provinsiTahunIni = () => PROVINSI.filter((p) => p.persen.total[pilihan.i] !== null);
-
-// ---------- Pengaturan umum Chart.js ----------
-Chart.register(ChartDataLabels);
-Chart.defaults.font.family = '"Segoe UI", system-ui, -apple-system, sans-serif';
-Chart.defaults.font.size = 12;
-Chart.defaults.color = WARNA.teksKedua;
-Chart.defaults.borderColor = WARNA.garis;
-Chart.defaults.maintainAspectRatio = false;
-Chart.defaults.animation.duration = TANPA_GERAK ? 0 : 900;
-Chart.defaults.plugins.datalabels.display = false;
-Chart.defaults.plugins.datalabels.color = WARNA.teks;
-Chart.defaults.plugins.tooltip.padding = 10;
-Chart.defaults.plugins.tooltip.boxPadding = 4;
-Chart.defaults.plugins.tooltip.backgroundColor = '#193e31';
-Chart.defaults.plugins.tooltip.titleColor = '#f3f8eb';
-Chart.defaults.plugins.tooltip.bodyColor = '#f3f8eb';
-Chart.defaults.plugins.tooltip.cornerRadius = 7;
-
-const sumbuPersen = (judul) => ({
-  beginAtZero: true,
-  title: { display: Boolean(judul), text: judul },
-  ticks: { callback: (v) => v + '%' },
-  border: { display: false },
-});
 
 // ---------- Grafik 1: tren (line) ----------
 const garisTren = (label, warna) => ({
@@ -93,42 +43,6 @@ const grafikTren = new Chart(el('grafik-tren'), {
     plugins: {
       legend: { align: 'start', labels: { usePointStyle: true, pointStyle: 'line' } },
       tooltip: { callbacks: { label: (ctx) => ` ${persen(ctx.raw)}  ${ctx.dataset.label}` } },
-    },
-  },
-});
-
-// ---------- Grafik 2: peringkat provinsi (bar) ----------
-const grafikPeringkat = new Chart(el('grafik-peringkat'), {
-  type: 'bar',
-  data: { labels: [], datasets: [{ data: [], borderRadius: { topRight: 4, bottomRight: 4 }, maxBarThickness: 18, categoryPercentage: 0.8 }] },
-  options: {
-    indexAxis: 'y',
-    layout: { padding: { right: 48 } },
-    onClick: (_, elemen) => elemen.length && pilihWilayah(grafikPeringkat.data.labels[elemen[0].index]),
-    interaction: { mode: 'nearest', axis: 'y', intersect: false },
-    scales: {
-      x: { ...sumbuPersen(), position: 'top' },
-      y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 } } },
-    },
-    plugins: {
-      legend: { display: false },
-      datalabels: {
-        // Label hanya untuk batang yang penting: tertinggi, terendah, Indonesia, dan pilihan pengguna.
-        display: (ctx) => {
-          const nama = ctx.chart.data.labels[ctx.dataIndex];
-          const ujung = ctx.dataIndex === 0 || ctx.dataIndex === ctx.dataset.data.length - 1;
-          return ujung || nama === 'Indonesia' || nama === pilihan.wilayah;
-        },
-        anchor: 'end',
-        align: 'end',
-        formatter: (v) => persen(v),
-      },
-      tooltip: {
-        callbacks: {
-          label: (ctx) => ` ${persen(ctx.raw)} penduduk miskin`,
-          afterLabel: (ctx) => ' ' + orang(cariWilayah(ctx.label).jumlah.total[pilihan.i]) + ' orang',
-        },
-      },
     },
   },
 });
@@ -286,26 +200,6 @@ function perbaruiTren(w) {
     : papua ? 'Sebelum 2024, angka ini mencakup wilayah yang kini menjadi provinsi baru.' : '';
 }
 
-function perbaruiPeringkat(w) {
-  const { i } = pilihan;
-  const urut = [...provinsiTahunIni(), INDONESIA].sort((a, b) => b.persen.total[i] - a.persen.total[i]);
-  const data = grafikPeringkat.data;
-  data.labels = urut.map((p) => p.nama);
-  data.datasets[0].data = urut.map((p) => p.persen.total[i]);
-  data.datasets[0].backgroundColor = urut.map((p) => {
-    if (p.nama === 'Indonesia') return WARNA.teksKedua;
-    return w.nama === 'Indonesia' || p.nama === w.nama ? WARNA.total : WARNA.redup;
-  });
-  grafikPeringkat.update();
-
-  const prov = urut.filter((p) => p.nama !== 'Indonesia');
-  const atas = prov[0];
-  const bawah = prov[prov.length - 1];
-  el('judul-peringkat').textContent = `Tingkat kemiskinan per provinsi, ${TAHUN[i]}`;
-  el('ket-peringkat').textContent =
-    `Tertinggi ${atas.nama} (${persen(atas.persen.total[i])}), terendah ${bawah.nama} (${persen(bawah.persen.total[i])}).`;
-}
-
 function perbaruiPulau(w) {
   const { i } = pilihan;
   const jumlah = PULAU.map((pulau) =>
@@ -372,34 +266,3 @@ function perbaruiSemua() {
   perbaruiKotaDesa(w);
   perbaruiTabel(w);
 }
-
-// ---------- Filter ----------
-function isiPilihanWilayah() {
-  const nama = ['Indonesia', ...provinsiTahunIni().map((p) => p.nama)];
-  // Provinsi baru Papua tidak punya data sebelum 2024, jadi kembali ke Indonesia.
-  if (!nama.includes(pilihan.wilayah)) pilihan.wilayah = 'Indonesia';
-  el('pilih-provinsi').replaceChildren(...nama.map((n) => new Option(n, n, false, n === pilihan.wilayah)));
-}
-
-function pilihWilayah(nama) {
-  pilihan.wilayah = nama;
-  el('pilih-provinsi').value = nama;
-  perbaruiSemua();
-}
-
-function pilihTahun(i) {
-  pilihan.i = i;
-  el('pilih-tahun').value = i;
-  isiPilihanWilayah();
-  perbaruiSemua();
-}
-
-el('pilih-tahun').replaceChildren(...TAHUN.map((t, i) => new Option(t, i)).reverse());
-el('pilih-tahun').addEventListener('change', (e) => pilihTahun(Number(e.target.value)));
-el('pilih-provinsi').addEventListener('change', (e) => pilihWilayah(e.target.value));
-el('tombol-reset').addEventListener('click', () => {
-  pilihan.wilayah = 'Indonesia';
-  pilihTahun(TAHUN.length - 1);
-});
-
-pilihTahun(TAHUN.length - 1);
