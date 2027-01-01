@@ -14,6 +14,51 @@ Setiap anggota memegang satu bagian dashboard, satu bagian laporan, dan sekitar 
 | 4 | Nama 4 (NIM) | Grafik pulau dan kota-desa | 3. Visualisasi (doughnut, scatter) | 5–6 |
 | 5 | Nama 5 (NIM) | Desain dan deployment | 5. Deployment, 6. Kesimpulan | 7–8 |
 
+## Struktur proyek
+
+```text
+dashboard-kemiskinan-indonesia/
+├── index.html          ← kerangka halaman, filter, KPI, <canvas>, tabel, footer (110 baris)
+├── style.css           ← tampilan, layout grid, animasi fade-in, responsif HP (140 baris)
+├── data.js             ← data BPS: TAHUN, INDONESIA, PROVINSI (50 baris)
+├── app.js              ← logika Chart.js, KPI, tabel, dan filter (400 baris)
+├── README.md           ← dokumentasi repository & demo Vercel (42 baris)
+├── JOBDESC.md          ← pembagian tugas kelompok
+└── Final_Project.pdf   ← soal dan ketentuan proyek akhir
+```
+
+### Posisi baris kode per anggota
+
+| Anggota | File & bagian | Baris |
+|---|---|---|
+| 1 | `data.js` (`TAHUN`, `INDONESIA`, `PROVINSI`) | `1–50` (`TAHUN`: 7, `INDONESIA`: 9, `PROVINSI`: 11–50) |
+| 1 | `app.js` (`hitungNaik`, `teksSelisih`) | `224–245`, `247–254` |
+| 1 | `app.js` (`perbaruiKpi`, `perbaruiTabel`) | `257–265`, `341–359` |
+| 2 | `app.js` (`garisTren`, `grafikTren`) | `59–73`, `75–94` |
+| 2 | `app.js` (`perbaruiTren`) | `267–282` |
+| 3 | `app.js` (`grafikPeringkat`, `perbaruiPeringkat`) | `97–130`, `284–302` |
+| 3 | `app.js` (`perbaruiSemua`, `isiPilihanWilayah`, `pilihWilayah`, `pilihTahun`) | `361–369`, `372–377`, `379–383`, `385–390` |
+| 3 | `app.js` (event listener filter & inisialisasi awal) | `392–400` |
+| 4 | `app.js` (`WARNA_PULAU`, `PULAU`) | `14–22` |
+| 4 | `app.js` (`grafikPulau`, `grafikKotaDesa`, `labelSebar`) | `133–162`, `165–214`, `217–220` |
+| 4 | `app.js` (`perbaruiPulau`, `perbaruiKotaDesa`) | `304–319`, `321–339` |
+| 5 | `index.html`, `style.css`, `README.md` | `1–110`, `1–140`, `1–42` |
+| 5 | `app.js` (`WARNA`, pengaturan umum Chart.js) | `3–12`, `38–49` |
+| Bersama | `app.js` (`TANPA_GERAK`, `pilihan`, helper format/cari, `sumbuPersen`, `nilaiKpi`) | `23–36`, `51–56`, `223` |
+
+### Urutan pengerjaan
+
+1. **Anggota 1 — Data & koordinator:** Validasi angka dan struktur `data.js` (`TAHUN`, `INDONESIA`, `PROVINSI`) serta uji kartu KPI dan tabel. Semua grafik bergantung pada file ini.
+2. **Anggota 5 — Layout & dasar (awal):** Pastikan kerangka `index.html`, `style.css`, `WARNA`, dan pengaturan umum Chart.js sudah stabil sebelum grafik diubah.
+3. **Anggota 2, 3, dan 4 — Grafik & filter (paralel di branch masing-masing):**
+   - Ketiganya bisa bekerja bersamaan karena memegang fungsi berbeda di `app.js`.
+   - Saat **merge ke `master`**, lakukan satu per satu dengan urutan: **Anggota 3** (filter & `perbaruiSemua`) → **Anggota 2** (grafik tren) → **Anggota 4** (grafik pulau & kota-desa), agar perubahan filter lebih dulu masuk sebelum grafik lain dicek.
+4. **Finalisasi dokumen & deploy:**
+   - Semua anggota kirim bagian laporan ke **Anggota 2** dan slide ke **Anggota 4** paling lambat hari ke-12.
+   - **Anggota 2** menggabungkan laporan PDF (4–6 halaman); **Anggota 4** menggabungkan slide (maks. 8 slide).
+   - **Anggota 5** melengkapi 5 nama/NIM di `README.md`, memastikan URL Vercel memuat versi terbaru, dan melampirkan screenshot URL aktif di laporan.
+   - **Anggota 1** melakukan pengecekan akhir semua checklist sebelum pengumpulan dan presentasi.
+
 ## Anggota 1: Data dan koordinator
 
 **Kode:** `data.js`; di `app.js`: `hitungNaik`, `teksSelisih`, `perbaruiKpi`, `perbaruiTabel`
