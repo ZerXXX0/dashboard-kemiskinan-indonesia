@@ -1,13 +1,13 @@
 // Logika dashboard. Data (TAHUN, INDONESIA, PROVINSI) berasal dari data.js.
 
 const WARNA = {
-  total: '#257de0',
-  kota: '#00b894',
-  desa: '#f47230',
-  redup: '#b6d5f8',
-  teks: '#191919',
-  teksKedua: '#666666',
-  garis: '#e7e7e7',
+  total: '#3e7055',
+  kota: '#4d8497',
+  desa: '#ba7947',
+  redup: '#d3dfcd',
+  teks: '#23382e',
+  teksKedua: '#627168',
+  garis: '#e1e7df',
   kartu: '#ffffff',
 };
 // Warna tetap per kelompok pulau, berbeda dari warna perkotaan dan perdesaan.
@@ -37,7 +37,7 @@ const provinsiTahunIni = () => PROVINSI.filter((p) => p.persen.total[pilihan.i] 
 
 // ---------- Pengaturan umum Chart.js ----------
 Chart.register(ChartDataLabels);
-Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+Chart.defaults.font.family = '"Segoe UI", system-ui, -apple-system, sans-serif';
 Chart.defaults.font.size = 12;
 Chart.defaults.color = WARNA.teksKedua;
 Chart.defaults.borderColor = WARNA.garis;
@@ -47,6 +47,10 @@ Chart.defaults.plugins.datalabels.display = false;
 Chart.defaults.plugins.datalabels.color = WARNA.teks;
 Chart.defaults.plugins.tooltip.padding = 10;
 Chart.defaults.plugins.tooltip.boxPadding = 4;
+Chart.defaults.plugins.tooltip.backgroundColor = '#193e31';
+Chart.defaults.plugins.tooltip.titleColor = '#f3f8eb';
+Chart.defaults.plugins.tooltip.bodyColor = '#f3f8eb';
+Chart.defaults.plugins.tooltip.cornerRadius = 7;
 
 const sumbuPersen = (judul) => ({
   beginAtZero: true,

@@ -1,127 +1,112 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kemiskinan di Indonesia menurut Provinsi, 2015–2026</title>
-  <meta name="description" content="Dashboard interaktif tingkat dan jumlah penduduk miskin di 38 provinsi Indonesia, berdasarkan data BPS 2015–2026.">
+  <meta name="theme-color" content="#214c3d">
+  <title>Ruang Setara — Memahami Kemiskinan di Indonesia</title>
+  <meta name="description" content="Kenali kemiskinan di Indonesia melalui dashboard interaktif data BPS 2015–2026. Jelajahi tren, perbandingan provinsi, serta kondisi kota dan desa.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <header class="kepala">
-    <h1>Kemiskinan di Indonesia menurut Provinsi</h1>
-    <p>Data BPS, kondisi Maret 2015–2026. Pilih tahun dan provinsi, atau klik batang dan titik pada grafik.</p>
-  </header>
-
-  <main>
-    <form class="filter" aria-label="Filter dashboard">
-      <label for="pilih-tahun">Tahun
-        <select id="pilih-tahun"></select>
-      </label>
-      <label for="pilih-provinsi">Wilayah
-        <select id="pilih-provinsi"></select>
-      </label>
-      <button type="button" id="tombol-reset">Atur ulang</button>
-    </form>
-
-    <section class="kpi" aria-label="Angka utama">
-      <div class="kartu kpi-utama">
-        <h2>Tingkat kemiskinan</h2>
-        <p class="angka" id="kpi-persen"></p>
-        <p class="selisih" id="kpi-persen-selisih"></p>
-      </div>
-      <div class="kartu kpi-jumlah">
-        <h2>Penduduk miskin</h2>
-        <p class="angka" id="kpi-jumlah"></p>
-        <p class="selisih" id="kpi-jumlah-selisih"></p>
-      </div>
-      <div class="kartu">
-        <h2><span class="kunci kota"></span>Perkotaan</h2>
-        <p class="angka" id="kpi-kota"></p>
-        <p class="selisih">penduduk kota yang miskin</p>
-      </div>
-      <div class="kartu">
-        <h2><span class="kunci desa"></span>Perdesaan</h2>
-        <p class="angka" id="kpi-desa"></p>
-        <p class="selisih">penduduk desa yang miskin</p>
-      </div>
-    </section>
-
-    <section class="kartu peta" id="kartu-peta" hidden>
-      <h2 id="judul-peta"></h2>
-      <p class="keterangan" id="ket-peta"></p>
-      <div class="pemutar">
-        <button type="button" id="tombol-putar">Putar</button>
-        <label for="geser-tahun">Geser tahun
-          <input type="range" id="geser-tahun" min="0" max="11" step="1">
-        </label>
-        <p class="tahun-peta" id="tahun-peta"></p>
-      </div>
-      <div class="kanvas"><canvas id="grafik-peta" role="img" aria-label="Peta tingkat kemiskinan 38 provinsi di Indonesia, makin gelap berarti makin tinggi"></canvas></div>
-      <div class="legenda-peta">
-        <span id="skala-min"></span><span class="skala" id="skala-peta"></span><span id="skala-maks"></span>
-        <span class="kosong">Belum ada data</span>
-      </div>
-      <p class="catatan">Klik provinsi untuk memilihnya. Provinsi kecil bisa dipilih lewat dropdown Wilayah.</p>
-      <p class="catatan" id="catatan-peta">Peta memakai batas wilayah 38 provinsi. Sebelum 2024, angka Papua dan Papua Barat mencakup wilayah yang kini menjadi provinsi baru.</p>
-    </section>
-
-    <div class="grafik">
-      <section class="kartu tren">
-        <h2 id="judul-tren"></h2>
-        <p class="keterangan">Persentase penduduk miskin per tahun. Klik legenda untuk menyembunyikan garis.</p>
-        <div class="kanvas"><canvas id="grafik-tren" role="img" aria-label="Grafik garis tingkat kemiskinan per tahun: total, perkotaan, dan perdesaan"></canvas></div>
-        <p class="catatan" id="catatan-tren"></p>
-      </section>
-
-      <section class="kartu peringkat">
-        <h2 id="judul-peringkat"></h2>
-        <p class="keterangan" id="ket-peringkat"></p>
-        <div class="kanvas"><canvas id="grafik-peringkat" role="img" aria-label="Grafik batang peringkat tingkat kemiskinan tiap provinsi"></canvas></div>
-      </section>
-
-      <section class="kartu pulau">
-        <h2 id="judul-pulau"></h2>
-        <p class="keterangan" id="ket-pulau"></p>
-        <div class="kanvas"><canvas id="grafik-pulau" role="img" aria-label="Grafik donat pembagian jumlah penduduk miskin menurut kelompok pulau"></canvas></div>
-      </section>
-
-      <section class="kartu kotadesa">
-        <h2 id="judul-kotadesa"></h2>
-        <p class="keterangan" id="ket-kotadesa"></p>
-        <div class="kanvas"><canvas id="grafik-kotadesa" role="img" aria-label="Grafik sebar tingkat kemiskinan perkotaan dan perdesaan tiap provinsi"></canvas></div>
-      </section>
+<body id="beranda">
+  <a class="lewati" href="#dashboard">Lewati ke dashboard</a>
+  <header class="navigasi">
+    <div class="wadah navigasi-dalam">
+      <a class="merek" href="#beranda" aria-label="Ruang Setara, beranda"><span class="simbol-merek" aria-hidden="true"><i></i><i></i><i></i></span>ruang<span>setara.</span></a>
+      <nav aria-label="Navigasi utama"><a href="#dashboard">Eksplorasi data</a><a href="#cerita">Di balik angka</a><a href="#tentang">Tentang</a></nav>
+      <a class="tautan-data" href="data.csv" download>Unduh dataset <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg></a>
     </div>
-
-    <details class="kartu">
-      <summary id="judul-tabel"></summary>
-      <div class="gulir">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Provinsi</th>
-              <th scope="col">Total (%)</th>
-              <th scope="col">Perkotaan (%)</th>
-              <th scope="col">Perdesaan (%)</th>
-              <th scope="col">Penduduk miskin (ribu jiwa)</th>
-            </tr>
-          </thead>
-          <tbody id="isi-tabel"></tbody>
-        </table>
+  </header>
+  <main>
+    <section class="kepala wadah" aria-labelledby="judul-utama">
+      <div class="hero-teks">
+        <p class="eyebrow"><span class="garis-kecil" aria-hidden="true"></span> DATA UNTUK LEBIH PEDULI</p>
+        <h1 id="judul-utama">Memahami angka.<br>Melihat <em>manusia.</em></h1>
+        <p class="pengantar">Mengenal wajah kemiskinan di Indonesia, selangkah lebih dekat. Jelajahi data untuk memahami kesenjangan dan melihat perubahan dari waktu ke waktu.</p>
+        <div class="hero-aksi"><a class="tombol tombol-utama" href="#dashboard">Jelajahi data <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m6 10V4m6 15v-7m4 7H2"/></svg></a><a class="tombol tombol-teks" href="#tentang">Kenali dashboard ini</a></div>
+        <div class="hero-meta"><span><strong>2015–2026</strong>Periode data</span><span><strong>38 provinsi</strong>Cakupan sejak 2024</span><span><strong>BPS</strong>Sumber data</span></div>
       </div>
-    </details>
+      <figure class="hero-visual">
+        <div class="bingkai-foto"><img src="assets/images/jakarta-komunitas.jpg" alt="Anak-anak bermain di depan masjid berdinding bata di permukiman Cipinang, Jakarta, tahun 2004." width="960" height="720" fetchpriority="high"><div class="foto-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg> Cipinang, Jakarta · 2004</div></div>
+        <figcaption class="pesan-foto"><span class="ikon-pesan" aria-hidden="true">“</span><p>Di balik setiap angka,<br><strong>ada kehidupan yang berarti.</strong></p></figcaption>
+        <span class="teks-vertikal" aria-hidden="true">SEBUAH PERSPEKTIF TENTANG INDONESIA</span>
+      </figure>
+    </section>
+    <section class="area-dashboard" id="dashboard" aria-labelledby="judul-dashboard">
+      <div class="wadah">
+        <div class="judul-bagian"><div><p class="eyebrow">EKSPLORASI DATA</p><h2 id="judul-dashboard">Indonesia dalam angka.</h2></div><p>Pilih sudut pandangmu.<br>Lihat ceritanya lewat data.</p></div>
+        <form class="filter" aria-label="Filter dashboard">
+          <div class="filter-pengantar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><div><strong>Sesuaikan tampilan</strong><span>Data kondisi Maret setiap tahun</span></div></div>
+          <label for="pilih-tahun">Tahun<select id="pilih-tahun"></select></label>
+          <label for="pilih-provinsi">Wilayah<select id="pilih-provinsi"></select></label>
+          <button type="button" id="tombol-reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg>Atur ulang</button>
+        </form>
+        <noscript><p class="pemberitahuan">Aktifkan JavaScript untuk menggunakan filter dan grafik. Dataset tetap dapat <a href="data.csv" download>diunduh dalam format CSV</a>.</p></noscript>
+        <p class="konteks-data" id="konteks-data" aria-live="polite" aria-atomic="true">Ringkasan untuk tahun dan wilayah terpilih</p>
+        <p class="pemberitahuan" id="status-grafik" role="status" hidden>Grafik belum tersedia. Periksa koneksi internet lalu muat ulang halaman. Anda tetap dapat <a href="data.csv" download>mengunduh dataset CSV</a>.</p>
+        <section class="kpi" aria-label="Angka utama wilayah dan tahun terpilih">
+          <div class="kartu kpi-utama"><div class="kpi-label"><h3>Tingkat kemiskinan</h3><span class="tag-kpi">P0</span></div><p class="angka" id="kpi-persen">—</p><p class="selisih" id="kpi-persen-selisih">Memuat data…</p></div>
+          <div class="kartu kpi-jumlah"><div class="kpi-label"><h3>Penduduk miskin</h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-17a3 3 0 0 1 0 6m1 4a5 5 0 0 1 3 5v2"/></svg></div><p class="angka" id="kpi-jumlah">—</p><p class="selisih" id="kpi-jumlah-selisih">Memuat data…</p></div>
+          <div class="kartu"><div class="kpi-label"><h3><span class="kunci kota"></span>Perkotaan</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V5h10v16m0-10h8v10M6 9h4m-4 4h4m-4 4h4m6-2h2m-2 3h2"/></svg></div><p class="angka" id="kpi-kota">—</p><p class="selisih">penduduk kota yang miskin</p></div>
+          <div class="kartu"><div class="kpi-label"><h3><span class="kunci desa"></span>Perdesaan</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-8h6v8"/></svg></div><p class="angka" id="kpi-desa">—</p><p class="selisih">penduduk desa yang miskin</p></div>
+        </section>
+        <div class="petunjuk-grafik"><span class="ikon-info" aria-hidden="true">i</span><p>Klik batang atau titik untuk memilih provinsi. Klik legenda untuk menampilkan atau menyembunyikan data.</p></div>
+        <section class="kartu peta" id="kartu-peta" aria-labelledby="judul-peta" hidden>
+          <p class="label-grafik">SEBARAN DARI TAHUN KE TAHUN</p><h3 id="judul-peta">Peta tingkat kemiskinan</h3><p class="keterangan" id="ket-peta"></p>
+          <div class="pemutar">
+            <button type="button" id="tombol-putar">Putar</button>
+            <label for="geser-tahun">Geser tahun<input type="range" id="geser-tahun" min="0" max="11" step="1"></label>
+            <p class="tahun-peta" id="tahun-peta"></p>
+          </div>
+          <div class="kanvas"><canvas id="grafik-peta" role="img" aria-label="Peta tingkat kemiskinan 38 provinsi di Indonesia, makin gelap berarti makin tinggi"></canvas></div>
+          <div class="legenda-peta"><span id="skala-min"></span><span class="skala" id="skala-peta"></span><span id="skala-maks"></span><span class="kosong">Belum ada data</span></div>
+          <p class="catatan">Klik provinsi untuk memilihnya. Provinsi kecil bisa dipilih lewat dropdown Wilayah.</p>
+          <p class="catatan" id="catatan-peta">Peta memakai batas wilayah 38 provinsi. Sebelum 2024, angka Papua dan Papua Barat mencakup wilayah yang kini menjadi provinsi baru.</p>
+        </section>
+        <div class="grafik">
+          <section class="kartu tren" aria-labelledby="judul-tren">
+            <p class="label-grafik">PERUBAHAN DARI WAKTU KE WAKTU</p><h3 id="judul-tren">Tren kemiskinan</h3>
+            <p class="keterangan">Persentase penduduk miskin per tahun. Klik legenda untuk menyembunyikan garis.</p>
+            <div class="kanvas"><canvas id="grafik-tren" role="img" aria-label="Grafik garis tingkat kemiskinan per tahun: total, perkotaan, dan perdesaan"></canvas></div><p class="catatan" id="catatan-tren"></p>
+          </section>
+          <section class="kartu peringkat" aria-labelledby="judul-peringkat">
+            <p class="label-grafik">PERSPEKTIF ANTARWILAYAH</p><h3 id="judul-peringkat">Tingkat kemiskinan per provinsi</h3><p class="keterangan" id="ket-peringkat"></p>
+            <div class="kanvas"><canvas id="grafik-peringkat" role="img" aria-label="Grafik batang peringkat tingkat kemiskinan tiap provinsi"></canvas></div><p class="catatan">Batang abu-abu menunjukkan angka Indonesia sebagai pembanding.</p>
+          </section>
+          <section class="kartu pulau" aria-labelledby="judul-pulau">
+            <p class="label-grafik">SEBARAN MENURUT PULAU</p><h3 id="judul-pulau">Tempat tinggal penduduk miskin</h3><p class="keterangan" id="ket-pulau"></p>
+            <div class="kanvas"><canvas id="grafik-pulau" role="img" aria-label="Grafik donat pembagian jumlah penduduk miskin menurut kelompok pulau"></canvas></div>
+          </section>
+          <section class="kartu kotadesa" aria-labelledby="judul-kotadesa">
+            <p class="label-grafik">DUA SISI KEHIDUPAN</p><h3 id="judul-kotadesa">Kemiskinan kota dan desa</h3><p class="keterangan" id="ket-kotadesa"></p>
+            <div class="kanvas"><canvas id="grafik-kotadesa" role="img" aria-label="Grafik sebar tingkat kemiskinan perkotaan dan perdesaan tiap provinsi"></canvas></div>
+          </section>
+        </div>
+        <details class="kartu tabel-data"><summary id="judul-tabel">Lihat tabel data</summary><p class="keterangan">Angka lengkap di balik visualisasi. Geser tabel ke samping pada layar kecil.</p>
+          <div class="gulir" tabindex="0" role="region" aria-label="Tabel data kemiskinan, dapat digulir horizontal"><table><caption class="sr-only">Persentase dan jumlah penduduk miskin menurut provinsi pada tahun terpilih</caption><thead><tr><th scope="col">Provinsi</th><th scope="col">Total (%)</th><th scope="col">Perkotaan (%)</th><th scope="col">Perdesaan (%)</th><th scope="col">Penduduk miskin (ribu jiwa)</th></tr></thead><tbody id="isi-tabel"></tbody></table></div>
+        </details>
+        <p class="catatan-data">P0 adalah persentase penduduk yang berada di bawah garis kemiskinan. Grafik pulau menunjukkan jumlah penduduk miskin, bukan tingkat kemiskinan.</p>
+      </div>
+    </section>
+    <section class="cerita wadah" id="cerita" aria-labelledby="judul-cerita">
+      <div class="judul-bagian"><div><p class="eyebrow">DI BALIK ANGKA</p><h2 id="judul-cerita">Lebih dari sekadar statistik.</h2></div><p>Melihat lebih dekat.<br>Memahami dengan lebih peduli.</p></div>
+      <div class="cerita-grid">
+        <figure class="cerita-foto"><img src="assets/images/jakarta-permukiman.jpg" alt="Rumah-rumah sederhana di tepi tumpukan sampah di Jakarta, didokumentasikan pada 2004." width="960" height="405" loading="lazy"><figcaption><span class="kategori-foto">RUANG HIDUP</span><h3>Tempat tinggal, bagian dari cerita.</h3><p>Potret lingkungan permukiman di Jakarta, 2004.</p></figcaption></figure>
+        <figure class="cerita-foto"><img src="assets/images/jakarta-penghidupan.jpg" alt="Seorang pengemudi berdiri di samping bajaj yang sedang diperbaiki di Jakarta pada 2004." width="960" height="720" loading="lazy"><figcaption><span class="kategori-foto">KEHIDUPAN SEHARI-HARI</span><h3>Setiap hari, ada usaha dan harapan.</h3><p>Pengemudi dan bajajnya di Jakarta, 2004.</p></figcaption></figure>
+      </div>
+      <p class="kredit-ringkas">Foto dokumenter merupakan konteks visual, bukan gambaran kondisi tahun yang dipilih pada dashboard. Foto: Jonathan McIntosh, 2004 · <a href="#kredit-foto">Lihat sumber & lisensi</a>.</p>
+    </section>
+    <section class="tentang wadah" id="tentang" aria-labelledby="judul-tentang">
+      <div class="tentang-pengantar"><p class="eyebrow">TENTANG RUANG SETARA</p><h2 id="judul-tentang">Data yang terbuka.<br>Pemahaman yang lebih luas.</h2><p>Ruang Setara adalah proyek visualisasi data untuk membantu kita membaca kemiskinan di Indonesia melalui tren tahunan, perbandingan provinsi, dan perbedaan kota–desa.</p><a class="tombol tombol-utama" href="data.csv" download>Unduh dataset CSV <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg></a></div>
+      <div class="catatan-metode"><h3>Sebelum membaca data</h3><dl><div><dt>Sumber & periode</dt><dd>Data Badan Pusat Statistik (BPS), kondisi Maret 2015–2026. Tautan tabel sumber tersedia di bawah.</dd></div><div><dt>Perubahan wilayah</dt><dd>Tersedia 34 provinsi hingga 2023 dan 38 provinsi sejak 2024. Angka Papua dan Papua Barat sebelum pemekaran tidak dapat dibandingkan langsung dengan angka sesudahnya.</dd></div><div><dt>Data yang tidak tersedia</dt><dd>DKI Jakarta tidak memiliki angka perdesaan. Tanda “–” pada tabel berarti data tidak tersedia, bukan bernilai nol.</dd></div></dl></div>
+    </section>
   </main>
-
-  <footer>
-    <h2>Sumber data</h2>
-    <ul>
-      <li>Badan Pusat Statistik (BPS), <a href="https://www.bps.go.id/id/statistics-table/2/MTkyIzI=/persentase-penduduk-miskin--p0--menurut-provinsi-dan-daerah.html">Persentase Penduduk Miskin (P0) Menurut Provinsi dan Daerah</a></li>
-      <li>Badan Pusat Statistik (BPS), <a href="https://www.bps.go.id/id/statistics-table/2/MTg1IzI=/jumlah-penduduk-miskin--ribu-jiwa--menurut-provinsi-dan-daerah.html">Jumlah Penduduk Miskin (Ribu Jiwa) Menurut Provinsi dan Daerah</a></li>
-      <li>Batas provinsi: Badan Informasi Geospasial (BIG), lewat <a href="https://github.com/dmxsan/indonesia-admin-boundaries">dmxsan/indonesia-admin-boundaries</a> versi v2026.06, disederhanakan, pulau kecil tidak ditampilkan. Batas ini bukan rujukan hukum.</li>
-    </ul>
-    <p>Diakses 31 Desember 2026. Sebelum 2024, angka Papua dan Papua Barat mencakup wilayah yang kini menjadi provinsi baru, sehingga tidak bisa dibandingkan langsung dengan angka 2024 ke atas. DKI Jakarta tidak memiliki angka perdesaan.</p>
-  </footer>
-
+  <footer class="footer"><div class="wadah">
+    <div class="footer-atas"><a class="merek" href="#beranda"><span class="simbol-merek" aria-hidden="true"><i></i><i></i><i></i></span>ruang<span>setara.</span></a><p>Membaca data. Memahami sesama.</p><a href="#beranda">Kembali ke atas</a></div>
+    <div class="footer-sumber"><div><h2>Sumber data</h2><ul><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTkyIzI=/persentase-penduduk-miskin--p0--menurut-provinsi-dan-daerah.html">Persentase Penduduk Miskin (P0) Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTg1IzI=/jumlah-penduduk-miskin--ribu-jiwa--menurut-provinsi-dan-daerah.html">Jumlah Penduduk Miskin Menurut Provinsi dan Daerah</a></li><li>Batas provinsi: Badan Informasi Geospasial (BIG), lewat <a href="https://github.com/dmxsan/indonesia-admin-boundaries">dmxsan/indonesia-admin-boundaries</a> versi v2026.06, disederhanakan, pulau kecil tidak ditampilkan. Batas ini bukan rujukan hukum.</li></ul><p>Diakses 31 Desember 2026, sesuai dokumentasi dataset proyek.</p></div><div id="kredit-foto"><h2>Kredit fotografi</h2><p>Jonathan McIntosh, 2004 · Wikimedia Commons · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p><p><a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife52.JPG">Komunitas Cipinang</a> · <a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife30.JPG">Permukiman Jakarta</a> · <a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife49.JPG">Pengemudi bajaj</a>.</p><p>Versi thumbnail; foto dipotong secara visual untuk menyesuaikan layout.</p></div></div>
+    <div class="footer-bawah"><p>Ruang Setara · Proyek Visualisasi Data</p><span>Dibuat untuk belajar dan memahami.</span></div>
+  </div></footer>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-geo@4.3.6/build/index.umd.min.js"></script>
@@ -129,5 +114,6 @@
   <script src="app.js"></script>
   <script src="peta-data.js"></script>
   <script src="peta.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
