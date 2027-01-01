@@ -287,32 +287,32 @@ function labelSebar() {
 // ---------- Grafik 5 & 6: konteks pengukuran BPS (korelasi & tren GK) ----------
 const METRIK_KONTEKS = {
   gk_kota: {
-    judul: 'Garis Kemiskinan Kota (Rp/hari)',
-    sumbu: 'Garis kemiskinan kota (Rp/orang/hari)',
+    judul: 'Batas biaya hidup kota (Rp/hari)',
+    sumbu: 'Batas pengeluaran minimum kota (Rp/orang/hari)',
     nilai: (v) => (v === null ? null : v / 30),
     format: (v) => `Rp ${angka(v, 0)}/hari`,
   },
   gk_desa: {
-    judul: 'Garis Kemiskinan Desa (Rp/hari)',
-    sumbu: 'Garis kemiskinan desa (Rp/orang/hari)',
+    judul: 'Batas biaya hidup desa (Rp/hari)',
+    sumbu: 'Batas pengeluaran minimum desa (Rp/orang/hari)',
     nilai: (v) => (v === null ? null : v / 30),
     format: (v) => `Rp ${angka(v, 0)}/hari`,
   },
   p1: {
-    judul: 'Indeks Kedalaman Kemiskinan (P1)',
-    sumbu: 'Indeks kedalaman kemiskinan (P1)',
+    judul: 'Seberapa dalam kemiskinannya (P1)',
+    sumbu: 'Indeks kedalaman P1 (makin besar = makin jauh di bawah batas)',
     nilai: (v) => v,
     format: (v) => angka(v, 2),
   },
   p2: {
-    judul: 'Indeks Keparahan Kemiskinan (P2)',
-    sumbu: 'Indeks keparahan kemiskinan (P2)',
+    judul: 'Ketimpangan sesama warga miskin (P2)',
+    sumbu: 'Indeks keparahan P2 (makin besar = makin timpang di kelompok miskin)',
     nilai: (v) => v,
     format: (v) => angka(v, 2),
   },
   gini: {
-    judul: 'Ketimpangan Pengeluaran (Gini Ratio)',
-    sumbu: 'Gini ratio (0 = merata, 1 = timpang)',
+    judul: 'Kesenjangan antarwarga (Gini)',
+    sumbu: 'Skor Gini (0 = merata, 1 = sangat timpang)',
     nilai: (v) => v,
     format: (v) => angka(v, 3),
   },
@@ -334,32 +334,56 @@ function korelasiPearson(titik) {
   return dx && dy ? num / Math.sqrt(dx * dy) : 0;
 }
 
+function artiKorelasi(r, kode) {
+  const a = Math.abs(r);
+  if (a >= 0.7) return 'sangat sejalan';
+  if (a >= 0.4) return 'cukup berkaitan';
+  if (kode === 'gini') return 'hampir tidak berkaitan — angka miskin rendah belum tentu kesenjangannya rendah';
+  return 'hampir tidak berkaitan';
+}
+
 const grafikKorelasi = new Chart(el('grafik-korelasi'), {
   type: 'scatter',
   data: {
-    datasets: [{
-      label: 'Provinsi',
-      data: [],
-      pointRadius: 5,
-      pointHoverRadius: 7,
-      pointHitRadius: 12,
-      pointBorderColor: WARNA.kartu,
-      pointBorderWidth: 1.5,
-    }],
+    datasets: [
+      {
+        label: 'Provinsi',
+        data: [],
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        pointHitRadius: 12,
+        pointBorderColor: WARNA.kartu,
+        pointBorderWidth: 1.5,
+      },
+      {
+        label: 'Rata-rata Indonesia',
+        type: 'line',
+        pointStyle: 'line',
+        data: [],
+        borderColor: WARNA.teksKedua,
+        borderWidth: 1.25,
+        borderDash: [5, 4],
+        pointRadius: 0,
+        pointHitRadius: 0,
+      },
+    ],
   },
   options: {
     onClick: (_, elemen) => {
-      if (elemen.length) pilihWilayah(grafikKorelasi.data.datasets[0].data[elemen[0].index].nama);
+      if (elemen.length && elemen[0].datasetIndex === 0) {
+        pilihWilayah(grafikKorelasi.data.datasets[0].data[elemen[0].index].nama);
+      }
     },
     interaction: { mode: 'nearest', intersect: true },
     scales: {
       x: { title: { display: true, text: '' }, border: { display: false }, ticks: { callback: (v) => v } },
-      y: sumbuPersen('Tingkat kemiskinan (P0)'),
+      y: sumbuPersen('Penduduk miskin (%)'),
     },
     plugins: {
-      legend: { display: false },
+      legend: { align: 'start', labels: { usePointStyle: true, filter: (item) => item.datasetIndex === 1 } },
       datalabels: {
         display: (ctx) => {
+          if (ctx.datasetIndex !== 0) return false;
           const d = ctx.dataset.data;
           if (!d.length) return false;
           const target = pilihan.wilayah !== 'Indonesia'
@@ -372,12 +396,13 @@ const grafikKorelasi = new Chart(el('grafik-korelasi'), {
         formatter: (titik) => titik.nama,
       },
       tooltip: {
+        filter: (item) => item.datasetIndex === 0,
         callbacks: {
           title: (item) => (item.length ? item[0].raw.nama : ''),
           label: (ctx) => {
             const m = METRIK_KONTEKS[el('pilih-metrik-konteks').value];
-            const baris = [` P0: ${persen(ctx.raw.y)}`, ` ${m.judul}: ${m.format(ctx.raw.x)}`];
-            if (ctx.raw.bulanan) baris.push(` Batas bulanan: Rp ${angka(ctx.raw.bulanan, 0)}/kapita/bln`);
+            const baris = [` Penduduk miskin: ${persen(ctx.raw.y)}`, ` ${m.judul}: ${m.format(ctx.raw.x)}`];
+            if (ctx.raw.bulanan) baris.push(` Batas bulanan: Rp ${angka(ctx.raw.bulanan, 0)}/orang/bln`);
             return baris;
           },
         },
@@ -592,10 +617,20 @@ function perbaruiKonteks(w) {
     })
     .filter(Boolean);
 
-  const ds = grafikKorelasi.data.datasets[0];
+  const [ds, acuan] = grafikKorelasi.data.datasets;
   ds.data = titik;
   ds.pointBackgroundColor = titik.map((t) =>
     (w.nama === 'Indonesia' || t.nama === w.nama ? WARNA.total : WARNA.redup));
+
+  const xNas = metrik.nilai(KORELASI.Indonesia?.[kode]?.[i] ?? null);
+  const yNas = INDONESIA.persen.total[i];
+  const minX = Math.min(...titik.map((t) => t.x));
+  const maxX = Math.max(...titik.map((t) => t.x));
+  const maxY = Math.ceil(Math.max(...titik.map((t) => t.y)) / 5) * 5;
+  acuan.data = xNas === null
+    ? [{ x: minX, y: yNas }, { x: maxX, y: yNas }]
+    : [{ x: xNas, y: 0 }, { x: xNas, y: maxY }, { x: NaN, y: NaN }, { x: minX, y: yNas }, { x: maxX, y: yNas }];
+
   grafikKorelasi.options.scales.x.title.text = metrik.sumbu;
   grafikKorelasi.options.scales.x.ticks.callback = (v) =>
     (isGk ? `Rp ${angka(v / 1000, 0)} rb` : angka(v, kode === 'gini' ? 2 : 1));
@@ -611,12 +646,12 @@ function perbaruiKonteks(w) {
   const r = korelasiPearson(titik);
   const gkNasKota = KORELASI.Indonesia.gk_kota[i];
   const gkNasDesa = KORELASI.Indonesia.gk_desa[i];
-  el('judul-konteks').textContent = `Di balik garis kemiskinan, ${TAHUN[i]}`;
-  el('judul-korelasi').textContent = `P0 vs ${metrik.judul} (${TAHUN[i]})`;
-  el('judul-tren-gk').textContent = `Tren Garis Kemiskinan ${w.nama} (Rp/hari)`;
+  el('judul-konteks').textContent = `Di balik batas miskin BPS, ${TAHUN[i]}`;
+  el('judul-korelasi').textContent = `Penduduk miskin vs ${metrik.judul}`;
+  el('judul-tren-gk').textContent = `Tren batas biaya hidup ${w.nama} (Rp/hari)`;
   el('ket-konteks').textContent = isGk
-    ? `Batas nasional ${TAHUN[i]}: Rp ${angka(gkNasKota, 0)}/bln (~Rp ${angka(gkNasKota / 30, 0)}/hari) di kota dan Rp ${angka(gkNasDesa, 0)}/bln (~Rp ${angka(gkNasDesa / 30, 0)}/hari) di desa. Korelasi antarprovinsi: r = ${angka(r, 2)}.`
-    : `Hubungan persentase penduduk miskin (P0) dengan ${metrik.judul} di ${titik.length} provinsi (korelasi r = ${angka(r, 2)}).`;
+    ? `Rata-rata Indonesia ${TAHUN[i]}: Rp ${angka(gkNasKota, 0)}/bln (~Rp ${angka(gkNasKota / 30, 0)}/hari) di kota dan Rp ${angka(gkNasDesa, 0)}/bln (~Rp ${angka(gkNasDesa / 30, 0)}/hari) di desa. Antarprovinsi: ${artiKorelasi(r, kode)} (r = ${angka(r, 2)}).`
+    : `Perbandingan persentase penduduk miskin dengan ${metrik.judul} di ${titik.length} provinsi: ${artiKorelasi(r, kode)} (r = ${angka(r, 2)}).`;
 
   const terkecil = titik.reduce((a, b) => (b.x < a.x ? b : a));
   const terbesar = titik.reduce((a, b) => (b.x > a.x ? b : a));
