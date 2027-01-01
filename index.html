@@ -52,6 +52,18 @@
           <div class="kartu"><div class="kpi-label"><h3><span class="kunci desa"></span>Perdesaan</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-8h6v8"/></svg></div><p class="angka" id="kpi-desa">—</p><p class="selisih">penduduk desa yang miskin</p></div>
         </section>
         <div class="petunjuk-grafik"><span class="ikon-info" aria-hidden="true">i</span><p>Klik batang atau titik untuk memilih provinsi. Klik legenda untuk menampilkan atau menyembunyikan data.</p></div>
+        <section class="kartu peta" id="kartu-peta" aria-labelledby="judul-peta" hidden>
+          <p class="label-grafik">SEBARAN DARI TAHUN KE TAHUN</p><h3 id="judul-peta">Peta tingkat kemiskinan</h3><p class="keterangan" id="ket-peta"></p>
+          <div class="pemutar">
+            <button type="button" id="tombol-putar">Putar</button>
+            <label for="geser-tahun">Geser tahun<input type="range" id="geser-tahun" min="0" max="11" step="1"></label>
+            <p class="tahun-peta" id="tahun-peta"></p>
+          </div>
+          <div class="kanvas"><canvas id="grafik-peta" role="img" aria-label="Peta tingkat kemiskinan 38 provinsi di Indonesia, makin gelap berarti makin tinggi"></canvas></div>
+          <div class="legenda-peta"><span id="skala-min"></span><span class="skala" id="skala-peta"></span><span id="skala-maks"></span><span class="kosong">Belum ada data</span></div>
+          <p class="catatan">Klik provinsi untuk memilihnya. Provinsi kecil bisa dipilih lewat dropdown Wilayah.</p>
+          <p class="catatan" id="catatan-peta">Peta memakai batas wilayah 38 provinsi. Sebelum 2024, angka Papua dan Papua Barat mencakup wilayah yang kini menjadi provinsi baru.</p>
+        </section>
         <div class="grafik">
           <section class="kartu tren" aria-labelledby="judul-tren">
             <p class="label-grafik">PERUBAHAN DARI WAKTU KE WAKTU</p><h3 id="judul-tren">Tren kemiskinan</h3>
@@ -121,13 +133,14 @@
   </main>
   <footer class="footer"><div class="wadah">
     <div class="footer-atas"><a class="merek" href="#beranda"><span class="simbol-merek" aria-hidden="true"><i></i><i></i><i></i></span>ruang<span>setara.</span></a><p>Membaca data. Memahami sesama.</p><a href="#beranda">Kembali ke atas</a></div>
-    <div class="footer-sumber"><div><h2>Sumber data</h2><ul><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTkyIzI=/persentase-penduduk-miskin--p0--menurut-provinsi-dan-daerah.html">Persentase Penduduk Miskin (P0) Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTg1IzI=/jumlah-penduduk-miskin--ribu-jiwa--menurut-provinsi-dan-daerah.html">Jumlah Penduduk Miskin Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTk1IzI=/garis-kemiskinan--rupiah-kapita-bulan--menurut-provinsi-dan-daerah.html">Garis Kemiskinan (Rp/Kapita/Bulan) Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/NTAzIzI=/indeks-kedalaman-kemiskinan--p1--menurut-provinsi-dan-daerah.html">Indeks Kedalaman Kemiskinan (P1)</a> · <a href="https://www.bps.go.id/id/statistics-table/2/NTA0IzI=/indeks-keparahan-kemiskinan--p2--menurut-provinsi-dan-daerah.html">Keparahan (P2)</a> · <a href="https://www.bps.go.id/id/statistics-table/2/OTgjMg==/gini-ratio-menurut-provinsi-dan-daerah.html">Gini Ratio</a></li></ul><p>Diakses 31 Desember 2026 &amp; 1 Januari 2027 (BPS WebAPI).</p></div><div id="kredit-foto"><h2>Kredit fotografi</h2><p>Jonathan McIntosh, 2004 · Wikimedia Commons · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p><p><a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife52.JPG">Komunitas Cipinang</a> · <a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife30.JPG">Permukiman Jakarta</a> · <a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife49.JPG">Pengemudi bajaj</a>.</p><p>Versi thumbnail; foto dipotong secara visual untuk menyesuaikan layout.</p></div></div>
+    <div class="footer-sumber"><div><h2>Sumber data</h2><ul><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTkyIzI=/persentase-penduduk-miskin--p0--menurut-provinsi-dan-daerah.html">Persentase Penduduk Miskin (P0) Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTg1IzI=/jumlah-penduduk-miskin--ribu-jiwa--menurut-provinsi-dan-daerah.html">Jumlah Penduduk Miskin Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTk1IzI=/garis-kemiskinan--rupiah-kapita-bulan--menurut-provinsi-dan-daerah.html">Garis Kemiskinan (Rp/Kapita/Bulan) Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/NTAzIzI=/indeks-kedalaman-kemiskinan--p1--menurut-provinsi-dan-daerah.html">Indeks Kedalaman Kemiskinan (P1)</a> · <a href="https://www.bps.go.id/id/statistics-table/2/NTA0IzI=/indeks-keparahan-kemiskinan--p2--menurut-provinsi-dan-daerah.html">Keparahan (P2)</a> · <a href="https://www.bps.go.id/id/statistics-table/2/OTgjMg==/gini-ratio-menurut-provinsi-dan-daerah.html">Gini Ratio</a></li><li>Batas provinsi: Badan Informasi Geospasial (BIG), lewat <a href="https://github.com/dmxsan/indonesia-admin-boundaries">dmxsan/indonesia-admin-boundaries</a> versi v2026.06, disederhanakan, pulau kecil tidak ditampilkan. Batas ini bukan rujukan hukum.</li></ul><p>Diakses 31 Desember 2026 &amp; 1 Januari 2027 (BPS WebAPI).</p></div><div id="kredit-foto"><h2>Kredit fotografi</h2><p>Jonathan McIntosh, 2004 · Wikimedia Commons · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p><p><a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife52.JPG">Komunitas Cipinang</a> · <a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife30.JPG">Permukiman Jakarta</a> · <a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife49.JPG">Pengemudi bajaj</a>.</p><p>Versi thumbnail; foto dipotong secara visual untuk menyesuaikan layout.</p></div></div>
     <div class="footer-bawah"><p>Ruang Setara · Proyek Visualisasi Data</p><span>Dibuat untuk belajar dan memahami.</span></div>
   </div></footer>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-geo@4.3.6/build/index.umd.min.js"></script>
   <script src="data_korelasi.js"></script>
-  <script src="data.js?v=4"></script>
+  <script src="data.js?v=5"></script>
   <script src="ui.js"></script>
 </body>
 </html>

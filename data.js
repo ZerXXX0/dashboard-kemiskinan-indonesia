@@ -76,6 +76,17 @@ async function mulaiDashboard(csv) {
   if (!khususPeringkat) await muatSkrip('app.js');
   await muatSkrip('grafik-peringkat.js');
   await muatSkrip('filter.js');
+  if (!khususPeringkat) await muatPeta();
+}
+
+// Peta dimuat paling akhir. Jika gagal, kartunya tetap tersembunyi dan grafik lain tetap jalan.
+async function muatPeta() {
+  try {
+    await muatSkrip('peta-data.js');
+    await muatSkrip('peta.js');
+  } catch (error) {
+    console.warn('Peta tidak ditampilkan.', error);
+  }
 }
 
 async function ambilCsv() {

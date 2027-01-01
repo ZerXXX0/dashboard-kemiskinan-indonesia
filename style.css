@@ -116,6 +116,21 @@ h1 em { color: #67835a; font-family: Georgia, "Times New Roman", serif; font-wei
 .ikon-info { display: inline-grid; flex-shrink: 0; place-items: center; margin-top: 3px; border: 1px solid #83927b; border-radius: 50%; width: 15px; height: 15px; font: 11px/1 Georgia, serif; }
 .pemberitahuan { background: #fff6e8; border: 1px solid #dbc6a6; padding: 14px 18px; margin-top: 18px; border-radius: 6px; font-size: .875rem; }
 
+/* Peta dan pemutar tahun */
+.peta { margin-bottom: 20px; }
+.peta h3 { font-size: 1.0625rem; font-weight: 650; line-height: 1.45; letter-spacing: -.02em; }
+.peta .kanvas { height: auto; aspect-ratio: 2.6; }
+.pemutar { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 18px; margin-top: 18px; }
+.pemutar button { min-width: 88px; min-height: 44px; padding: 9px 13px; border: 1px solid #d7dfd3; border-radius: 6px; background: white; color: var(--teks-kedua); font-size: .875rem; cursor: pointer; }
+.pemutar button:hover { border-color: #7b9573; background-color: #f3f6ef; }
+.pemutar label { flex: 1 1 160px; max-width: 420px; font-size: .875rem; font-weight: 600; color: var(--teks-kedua); }
+.pemutar input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--hijau); cursor: pointer; }
+.tahun-peta { margin-left: auto; font-size: 2.75rem; font-weight: 550; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.legenda-peta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; font-size: .75rem; color: var(--teks-kedua); }
+.legenda-peta .skala { width: 140px; height: 12px; border-radius: 3px; }
+/* #a9b1ac sama dengan warna garis arsiran di peta.js: --teks-kedua yang dimudakan 45%. */
+.legenda-peta .kosong::before { content: ""; display: inline-block; width: 12px; height: 12px; margin: 0 6px 0 8px; border: 1px solid var(--teks-kedua); border-radius: 3px; background: repeating-linear-gradient(-45deg, var(--kartu) 0 3px, #a9b1ac 3px 4px); vertical-align: -2px; }
+
 /* Peringkat bersebelahan dengan tiga perspektif lain pada layar lebar. */
 .grafik { display: grid; grid-template-columns: 1fr 1.08fr; grid-template-areas: "peringkat tren" "peringkat pulau" "peringkat kotadesa"; gap: 20px; }
 .tren { grid-area: tren; }
@@ -272,7 +287,9 @@ dd { margin: 5px 0 0; font-size: .875rem; color: #5c6c53; }
   .selisih { font-size: .75rem; }
   .kartu { padding: 20px 15px; }
   .grafik { gap: 14px; }
-  .grafik h3 { font-size: 1rem; }
+  .grafik h3, .peta h3 { font-size: 1rem; }
+  .peta { margin-bottom: 14px; }
+  .pemutar label { order: 1; flex-basis: 100%; }
   .kanvas { height: 280px; }
   .pulau .kanvas { height: 340px; }
   .kotadesa .kanvas { height: 300px; }
