@@ -236,7 +236,8 @@ function hitungNaik(id, tujuan, format) {
   }
   const langkah = (kini) => {
     if (nilaiKpi[id] !== tujuan) return; // sudah diganti pilihan baru
-    const t = Math.min((kini - mulai) / 900, 1);
+    // Waktu frame pertama bisa lebih awal dari "mulai", jadi t dijaga agar tidak negatif.
+    const t = Math.min(Math.max((kini - mulai) / 900, 0), 1);
     const halus = 1 - (1 - t) ** 3;
     el(id).textContent = format(awal + (tujuan - awal) * halus);
     if (t < 1) requestAnimationFrame(langkah);
