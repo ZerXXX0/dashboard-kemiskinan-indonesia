@@ -156,7 +156,14 @@ const grafikPulau = new Chart(el('grafik-pulau'), {
           },
         },
       },
-      tooltip: { callbacks: { label: (ctx) => ` ${orang(ctx.raw)} orang miskin` } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+            return [` ${orang(ctx.raw)} orang miskin`, ` ${angka((ctx.raw / total) * 100, 1)}% dari total nasional`];
+          },
+        },
+      },
     },
   },
 });
@@ -195,10 +202,27 @@ const grafikKotaDesa = new Chart(el('grafik-kotadesa'), {
     interaction: { mode: 'nearest', intersect: true },
     scales: { x: sumbuPersen('Kemiskinan perkotaan'), y: sumbuPersen('Kemiskinan perdesaan') },
     plugins: {
-      legend: { align: 'start', labels: { usePointStyle: true, filter: (item) => item.datasetIndex === 1 } },
+      legend: {
+        align: 'start',
+        labels: {
+          usePointStyle: true,
+          pointStyleWidth: 26,
+          filter: (item) => item.datasetIndex === 1,
+          // Legenda bawaan Chart.js, ditambah pola putus-putus yang sama dengan garis acuan.
+          generateLabels: (chart) => Chart.defaults.plugins.legend.labels.generateLabels(chart).map((item) => ({
+            ...item,
+            lineDash: chart.data.datasets[item.datasetIndex].borderDash,
+          })),
+        },
+      },
       datalabels: {
         display: (ctx) => ctx.datasetIndex === 0 && ctx.dataset.data[ctx.dataIndex].nama === labelSebar(),
-        align: (ctx) => (ctx.dataset.data[ctx.dataIndex].x > 10 ? 'left' : 'right'),
+        // Titik tertinggi diberi label di atasnya, agar tidak menimpa titik di sebelahnya.
+        align: (ctx) => {
+          const titik = ctx.dataset.data[ctx.dataIndex];
+          if (titik.y === Math.max(...ctx.dataset.data.map((t) => t.y))) return 'top';
+          return titik.x > 10 ? 'left' : 'right';
+        },
         offset: 6,
         formatter: (titik) => titik.nama,
       },
@@ -213,10 +237,11 @@ const grafikKotaDesa = new Chart(el('grafik-kotadesa'), {
   },
 });
 
-// Titik yang diberi nama: provinsi pilihan, atau provinsi dengan kemiskinan desa tertinggi.
+// Titik yang diberi nama: provinsi pilihan (bila punya titik), atau provinsi dengan kemiskinan desa tertinggi.
 function labelSebar() {
-  if (pilihan.wilayah !== 'Indonesia') return pilihan.wilayah;
-  return grafikKotaDesa.data.datasets[0].data.reduce((a, b) => (b.y > a.y ? b : a)).nama;
+  const titik = grafikKotaDesa.data.datasets[0].data;
+  if (titik.some((t) => t.nama === pilihan.wilayah)) return pilihan.wilayah;
+  return titik.reduce((a, b) => (b.y > a.y ? b : a)).nama;
 }
 
 // ---------- Angka KPI yang naik dari 0 ----------
@@ -316,7 +341,7 @@ function perbaruiPulau(w) {
 
   const bagian = angka((jumlah[PULAU.indexOf(sorot)] / total) * 100, 1);
   el('judul-pulau').textContent = `Tempat tinggal penduduk miskin, ${TAHUN[i]}`;
-  el('ket-pulau').textContent = `${bagian}% penduduk miskin Indonesia tinggal di ${sorot}.`;
+  el('ket-pulau').textContent = `${bagian}% penduduk miskin Indonesia tinggal di ${sorot}. Persentase dihitung dari total nasional.`;
 }
 
 function perbaruiKotaDesa(w) {
@@ -326,17 +351,22 @@ function perbaruiKotaDesa(w) {
     .map((p) => ({ x: p.persen.kota[i], y: p.persen.desa[i], nama: p.nama }));
   const [sebar, acuan] = grafikKotaDesa.data.datasets;
   const batas = Math.ceil(Math.max(...titik.map((t) => t.x)) / 5) * 5;
+  // DKI Jakarta tidak punya titik. Saat dipilih, titik lain tidak dipudarkan.
+  const adaTitik = titik.some((t) => t.nama === w.nama);
   sebar.data = titik;
   sebar.pointBackgroundColor = titik.map((t) =>
-    (w.nama === 'Indonesia' || t.nama === w.nama ? WARNA.total : WARNA.redup));
+    (!adaTitik || t.nama === w.nama ? WARNA.total : WARNA.redup));
   acuan.data = [{ x: 0, y: 0 }, { x: batas, y: batas }];
   grafikKotaDesa.options.scales.x.max = batas;
+  // Dilebihkan 5% agar label titik tertinggi punya ruang.
+  grafikKotaDesa.options.scales.y.max = Math.ceil(Math.max(...titik.map((t) => t.y)) / 5) * 5 + 5;
   grafikKotaDesa.update();
 
   const lebihTinggi = titik.filter((t) => t.y > t.x).length;
   el('judul-kotadesa').textContent = `Kemiskinan kota dan desa, ${TAHUN[i]}`;
+  const tanpaDesa = adaTitik || w.nama === 'Indonesia' ? '' : ` ${w.nama} tidak punya angka perdesaan, jadi tidak muncul di grafik ini.`;
   el('ket-kotadesa').textContent =
-    `Di ${lebihTinggi} dari ${titik.length} provinsi, kemiskinan desa lebih tinggi (titik di atas garis putus-putus).`;
+    `Di ${lebihTinggi} dari ${titik.length} provinsi, kemiskinan desa lebih tinggi (titik di atas garis putus-putus).${tanpaDesa}`;
 }
 
 function perbaruiTabel(w) {
