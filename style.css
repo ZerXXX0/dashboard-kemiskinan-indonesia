@@ -99,6 +99,28 @@ a { color: #1b64be; }
 .peringkat .kanvas { flex: 1; min-height: 900px; }
 .kotadesa .kanvas { height: 340px; }
 
+/* Peta dan pemutar tahun */
+.peta { margin-bottom: 16px; }
+.peta .kanvas { height: auto; aspect-ratio: 2.6; }
+.pemutar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; margin-top: 12px; }
+.pemutar button {
+  min-width: 88px;
+  min-height: 44px;
+  border: 1px solid #c2c2c2;
+  border-radius: 8px;
+  background: var(--kartu);
+  color: var(--teks);
+  font: inherit;
+  cursor: pointer;
+}
+.pemutar button:hover { border-color: var(--teks-kedua); }
+.pemutar label { flex: 1 1 160px; max-width: 420px; font-size: 0.875rem; color: var(--teks-kedua); }
+.pemutar input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--biru); cursor: pointer; }
+.tahun-peta { margin-left: auto; font-size: 3rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.legenda-peta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.8125rem; color: var(--teks-kedua); }
+.legenda-peta .skala { width: 140px; height: 12px; border-radius: 2px; }
+.legenda-peta .kosong::before { content: ''; display: inline-block; width: 12px; height: 12px; margin: 0 6px 0 8px; border-radius: 2px; background: var(--garis); vertical-align: -1px; }
+
 /* Tabel */
 details { margin-top: 16px; }
 summary { min-height: 24px; font-weight: 600; cursor: pointer; }
@@ -128,6 +150,7 @@ footer p { max-width: 80ch; }
     gap: 12px;
   }
   .kartu { padding: 16px; }
+  .peta { margin-bottom: 12px; }
   .peringkat .kanvas { flex: none; height: 860px; min-height: 0; }
   .pulau .kanvas { height: 340px; }
   .filter label { flex: 1 1 130px; }

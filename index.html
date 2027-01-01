@@ -47,6 +47,25 @@
       </div>
     </section>
 
+    <section class="kartu peta" id="kartu-peta" hidden>
+      <h2 id="judul-peta"></h2>
+      <p class="keterangan" id="ket-peta"></p>
+      <div class="pemutar">
+        <button type="button" id="tombol-putar">Putar</button>
+        <label for="geser-tahun">Geser tahun
+          <input type="range" id="geser-tahun" min="0" max="11" step="1">
+        </label>
+        <p class="tahun-peta" id="tahun-peta"></p>
+      </div>
+      <div class="kanvas"><canvas id="grafik-peta" role="img" aria-label="Peta tingkat kemiskinan 38 provinsi di Indonesia, makin gelap berarti makin tinggi"></canvas></div>
+      <div class="legenda-peta">
+        <span id="skala-min"></span><span class="skala" id="skala-peta"></span><span id="skala-maks"></span>
+        <span class="kosong">Belum ada data</span>
+      </div>
+      <p class="catatan">Klik provinsi untuk memilihnya. Provinsi kecil bisa dipilih lewat dropdown Wilayah.</p>
+      <p class="catatan" id="catatan-peta">Peta memakai batas wilayah 38 provinsi. Sebelum 2024, angka Papua dan Papua Barat mencakup wilayah yang kini menjadi provinsi baru.</p>
+    </section>
+
     <div class="grafik">
       <section class="kartu tren">
         <h2 id="judul-tren"></h2>
@@ -98,13 +117,17 @@
     <ul>
       <li>Badan Pusat Statistik (BPS), <a href="https://www.bps.go.id/id/statistics-table/2/MTkyIzI=/persentase-penduduk-miskin--p0--menurut-provinsi-dan-daerah.html">Persentase Penduduk Miskin (P0) Menurut Provinsi dan Daerah</a></li>
       <li>Badan Pusat Statistik (BPS), <a href="https://www.bps.go.id/id/statistics-table/2/MTg1IzI=/jumlah-penduduk-miskin--ribu-jiwa--menurut-provinsi-dan-daerah.html">Jumlah Penduduk Miskin (Ribu Jiwa) Menurut Provinsi dan Daerah</a></li>
+      <li>Batas provinsi: Badan Informasi Geospasial (BIG), lewat <a href="https://github.com/dmxsan/indonesia-admin-boundaries">dmxsan/indonesia-admin-boundaries</a> versi v2026.06, disederhanakan, pulau kecil tidak ditampilkan. Batas ini bukan rujukan hukum.</li>
     </ul>
     <p>Diakses 31 Desember 2026. Sebelum 2024, angka Papua dan Papua Barat mencakup wilayah yang kini menjadi provinsi baru, sehingga tidak bisa dibandingkan langsung dengan angka 2024 ke atas. DKI Jakarta tidak memiliki angka perdesaan.</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-geo@4.3.6/build/index.umd.min.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="peta-data.js"></script>
+  <script src="peta.js"></script>
 </body>
 </html>

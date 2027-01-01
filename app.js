@@ -397,6 +397,7 @@ function perbaruiSemua() {
   perbaruiPulau(w);
   perbaruiKotaDesa(w);
   perbaruiTabel(w);
+  if (typeof perbaruiPeta === 'function') perbaruiPeta(); // peta.js dimuat setelah file ini
 }
 
 // ---------- Filter ----------
