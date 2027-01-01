@@ -1,7 +1,7 @@
 // Peta tingkat kemiskinan per provinsi beserta pemutar tahun.
-// Batas wilayah (PETA) berasal dari peta-data.js. Dimuat setelah app.js.
+// Batas wilayah (PETA) berasal dari peta-data.js. Dimuat paling akhir oleh data.js, setelah filter.js.
 
-// Nama di peta BIG yang berbeda dari "nama" di data.js.
+// Nama di peta BIG yang berbeda dari "nama" di PROVINSI.
 const NAMA_PETA = {
   'Daerah Istimewa Yogyakarta': 'DI Yogyakarta',
   'Daerah Khusus Ibukota Jakarta': 'DKI Jakarta',
@@ -180,6 +180,6 @@ if (petaSiap) {
   el('pilih-tahun').addEventListener('change', jedaPeta);
   el('tombol-reset').addEventListener('click', jedaPeta);
 
-  // app.js sudah memanggil pilihTahun() sebelum file ini dimuat, jadi peta digambar sekali di sini.
+  // filter.js sudah memanggil pilihTahun() sebelum file ini dimuat, jadi peta digambar sekali di sini.
   perbaruiPeta();
 }
