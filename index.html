@@ -71,6 +71,35 @@
             <div class="kanvas"><canvas id="grafik-kotadesa" role="img" aria-label="Grafik sebar tingkat kemiskinan perkotaan dan perdesaan tiap provinsi"></canvas></div>
           </section>
         </div>
+        <section class="kartu konteks-bps" aria-labelledby="judul-konteks">
+          <div class="konteks-kepala">
+            <div>
+              <p class="label-grafik">KONTEKS PENGUKURAN BPS</p>
+              <h3 id="judul-konteks">Di balik garis kemiskinan</h3>
+              <p class="keterangan" id="ket-konteks"></p>
+            </div>
+            <label class="konteks-pilih" for="pilih-metrik-konteks">Bandingkan dengan
+              <select id="pilih-metrik-konteks">
+                <option value="gk_kota">Batas biaya hidup kota (Rp/hari)</option>
+                <option value="gk_desa">Batas biaya hidup desa (Rp/hari)</option>
+                <option value="p1">Seberapa dalam kemiskinannya (P1)</option>
+                <option value="p2">Ketimpangan sesama warga miskin (P2)</option>
+                <option value="gini">Kesenjangan antarwarga (Gini)</option>
+              </select>
+            </label>
+          </div>
+          <div class="konteks-grid">
+            <div class="konteks-panel">
+              <h4 id="judul-korelasi">Korelasi antarprovinsi</h4>
+              <div class="kanvas"><canvas id="grafik-korelasi" role="img" aria-label="Grafik sebar korelasi tingkat kemiskinan (P0) dengan indikator pengukur BPS tiap provinsi"></canvas></div>
+            </div>
+            <div class="konteks-panel">
+              <h4 id="judul-tren-gk">Tren Garis Kemiskinan (Rp/hari)</h4>
+              <div class="kanvas"><canvas id="grafik-tren-gk" role="img" aria-label="Grafik garis tren Garis Kemiskinan perkotaan dan perdesaan dalam rupiah per orang per hari"></canvas></div>
+            </div>
+          </div>
+          <p class="catatan" id="catatan-konteks"></p>
+        </section>
         <details class="kartu tabel-data"><summary id="judul-tabel">Lihat tabel data</summary><p class="keterangan">Angka lengkap di balik visualisasi. Geser tabel ke samping pada layar kecil.</p>
           <div class="gulir" tabindex="0" role="region" aria-label="Tabel data kemiskinan, dapat digulir horizontal"><table><caption class="sr-only">Persentase dan jumlah penduduk miskin menurut provinsi pada tahun terpilih</caption><thead><tr><th scope="col">Provinsi</th><th scope="col">Total (%)</th><th scope="col">Perkotaan (%)</th><th scope="col">Perdesaan (%)</th><th scope="col">Penduduk miskin (ribu jiwa)</th></tr></thead><tbody id="isi-tabel"></tbody></table></div>
         </details>
@@ -92,12 +121,13 @@
   </main>
   <footer class="footer"><div class="wadah">
     <div class="footer-atas"><a class="merek" href="#beranda"><span class="simbol-merek" aria-hidden="true"><i></i><i></i><i></i></span>ruang<span>setara.</span></a><p>Membaca data. Memahami sesama.</p><a href="#beranda">Kembali ke atas</a></div>
-    <div class="footer-sumber"><div><h2>Sumber data</h2><ul><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTkyIzI=/persentase-penduduk-miskin--p0--menurut-provinsi-dan-daerah.html">Persentase Penduduk Miskin (P0) Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTg1IzI=/jumlah-penduduk-miskin--ribu-jiwa--menurut-provinsi-dan-daerah.html">Jumlah Penduduk Miskin Menurut Provinsi dan Daerah</a></li></ul><p>Diakses 31 Desember 2026, sesuai dokumentasi dataset proyek.</p></div><div id="kredit-foto"><h2>Kredit fotografi</h2><p>Jonathan McIntosh, 2004 · Wikimedia Commons · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p><p><a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife52.JPG">Komunitas Cipinang</a> · <a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife30.JPG">Permukiman Jakarta</a> · <a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife49.JPG">Pengemudi bajaj</a>.</p><p>Versi thumbnail; foto dipotong secara visual untuk menyesuaikan layout.</p></div></div>
+    <div class="footer-sumber"><div><h2>Sumber data</h2><ul><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTkyIzI=/persentase-penduduk-miskin--p0--menurut-provinsi-dan-daerah.html">Persentase Penduduk Miskin (P0) Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTg1IzI=/jumlah-penduduk-miskin--ribu-jiwa--menurut-provinsi-dan-daerah.html">Jumlah Penduduk Miskin Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/MTk1IzI=/garis-kemiskinan--rupiah-kapita-bulan--menurut-provinsi-dan-daerah.html">Garis Kemiskinan (Rp/Kapita/Bulan) Menurut Provinsi dan Daerah</a></li><li>BPS · <a href="https://www.bps.go.id/id/statistics-table/2/NTAzIzI=/indeks-kedalaman-kemiskinan--p1--menurut-provinsi-dan-daerah.html">Indeks Kedalaman Kemiskinan (P1)</a> · <a href="https://www.bps.go.id/id/statistics-table/2/NTA0IzI=/indeks-keparahan-kemiskinan--p2--menurut-provinsi-dan-daerah.html">Keparahan (P2)</a> · <a href="https://www.bps.go.id/id/statistics-table/2/OTgjMg==/gini-ratio-menurut-provinsi-dan-daerah.html">Gini Ratio</a></li></ul><p>Diakses 31 Desember 2026 &amp; 1 Januari 2027 (BPS WebAPI).</p></div><div id="kredit-foto"><h2>Kredit fotografi</h2><p>Jonathan McIntosh, 2004 · Wikimedia Commons · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p><p><a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife52.JPG">Komunitas Cipinang</a> · <a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife30.JPG">Permukiman Jakarta</a> · <a href="https://commons.wikimedia.org/wiki/File:Jakarta_slumlife49.JPG">Pengemudi bajaj</a>.</p><p>Versi thumbnail; foto dipotong secara visual untuk menyesuaikan layout.</p></div></div>
     <div class="footer-bawah"><p>Ruang Setara · Proyek Visualisasi Data</p><span>Dibuat untuk belajar dan memahami.</span></div>
   </div></footer>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <script src="data.js"></script>
+  <script src="data_korelasi.js"></script>
   <script src="app.js"></script>
   <script src="ui.js"></script>
 </body>
