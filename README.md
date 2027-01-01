@@ -29,6 +29,8 @@ Buka `index.html` langsung di browser (atau pakai Live Server di VS Code). Perlu
 - `style.css`: tampilan
 - `data.js`: data BPS dalam bentuk array
 - `app.js`: logika chart dan filter
+- `ui.js`: konteks filter dan pesan kegagalan pemuatan grafik
+- `assets/`: favicon serta foto dokumenter dengan sumber di bagian lisensi
 
 ## Teknologi
 - Chart.js dan chartjs-plugin-datalabels (visualisasi)
@@ -40,3 +42,4 @@ Buka `index.html` langsung di browser (atau pakai Live Server di VS Code). Perlu
 - Nama 2 (NIM)
 - Nama 3 (NIM)
 - Nama 4 (NIM)
+- Nama 5 (NIM)
