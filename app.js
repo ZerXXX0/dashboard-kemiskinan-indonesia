@@ -60,6 +60,9 @@ const sumbuPersen = (judul) => ({
 });
 
 // ---------- Grafik 1: tren (line) ----------
+const INDEKS_PEMEKARAN = TAHUN.indexOf(2023);
+let adaBatasPemekaran = false;
+
 const garisTren = (label, warna) => ({
   label,
   data: [],
@@ -69,12 +72,69 @@ const garisTren = (label, warna) => ({
   pointRadius: 0,
   pointHoverRadius: 5,
   tension: 0,
-  datalabels: {
-    display: (ctx) => ctx.dataIndex === TAHUN.length - 1,
-    align: 'right',
-    formatter: (v) => persen(v),
+  segment: {
+    // Tandai batas pemekaran Papua (2023 -> 2024) dengan garis putus-putus.
+    borderDash: (ctx) => (adaBatasPemekaran && ctx.p0DataIndex === INDEKS_PEMEKARAN ? [5, 4] : undefined),
   },
 });
+
+// Gambar label nilai akhir di kanan garis tanpa saling bertumpuk.
+const pluginLabelAkhirTren = {
+  id: 'labelAkhirTren',
+  afterDatasetsDraw(chart) {
+    const { ctx, chartArea } = chart;
+    const jarak = 15;
+    const items = [];
+
+    chart.data.datasets.forEach((ds, i) => {
+      if (!chart.isDatasetVisible(i)) return;
+      let last = ds.data.length - 1;
+      while (last >= 0 && ds.data[last] === null) last -= 1;
+      if (last < 0) return;
+      const titik = chart.getDatasetMeta(i).data[last];
+      if (!titik) return;
+      items.push({ x: titik.x, y: titik.y, labelY: titik.y, teks: persen(ds.data[last]), warna: ds.borderColor });
+    });
+    if (!items.length) return;
+
+    items.sort((a, b) => a.y - b.y);
+    const minY = chartArea.top + 6;
+    const maxY = chartArea.bottom - 6;
+    for (let i = 1; i < items.length; i += 1) {
+      if (items[i].labelY < items[i - 1].labelY + jarak) {
+        items[i].labelY = items[i - 1].labelY + jarak;
+      }
+    }
+    if (items[items.length - 1].labelY > maxY) {
+      items[items.length - 1].labelY = maxY;
+      for (let i = items.length - 2; i >= 0; i -= 1) {
+        if (items[i].labelY > items[i + 1].labelY - jarak) {
+          items[i].labelY = items[i + 1].labelY - jarak;
+        }
+      }
+    }
+    if (items[0].labelY < minY) items[0].labelY = minY;
+
+    const adaGeser = items.some((it) => Math.abs(it.labelY - it.y) > 1);
+    ctx.save();
+    ctx.font = `${Chart.defaults.font.size}px ${Chart.defaults.font.family}`;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    items.forEach((it) => {
+      if (adaGeser) {
+        ctx.beginPath();
+        ctx.strokeStyle = it.warna;
+        ctx.lineWidth = 1.25;
+        ctx.moveTo(it.x + 6, it.y);
+        ctx.lineTo(it.x + 16, it.labelY);
+        ctx.stroke();
+      }
+      ctx.fillStyle = WARNA.teks;
+      ctx.fillText(it.teks, it.x + (adaGeser ? 20 : 8), it.labelY);
+    });
+    ctx.restore();
+  },
+};
 
 const grafikTren = new Chart(el('grafik-tren'), {
   type: 'line',
@@ -86,9 +146,10 @@ const grafikTren = new Chart(el('grafik-tren'), {
       garisTren('Perkotaan', WARNA.kota),
     ],
   },
+  plugins: [pluginLabelAkhirTren],
   options: {
     interaction: { mode: 'index', intersect: false },
-    layout: { padding: { right: 60 } },
+    layout: { padding: { right: 72, top: 8, bottom: 8 } },
     scales: { x: { grid: { display: false }, ticks: { maxRotation: 0 } }, y: sumbuPersen() },
     plugins: {
       legend: { align: 'start', labels: { usePointStyle: true, pointStyle: 'line' } },
@@ -223,6 +284,152 @@ function labelSebar() {
   return grafikKotaDesa.data.datasets[0].data.reduce((a, b) => (b.y > a.y ? b : a)).nama;
 }
 
+// ---------- Grafik 5 & 6: konteks pengukuran BPS (korelasi & tren GK) ----------
+const METRIK_KONTEKS = {
+  gk_kota: {
+    judul: 'Garis Kemiskinan Kota (Rp/hari)',
+    sumbu: 'Garis kemiskinan kota (Rp/orang/hari)',
+    nilai: (v) => (v === null ? null : v / 30),
+    format: (v) => `Rp ${angka(v, 0)}/hari`,
+  },
+  gk_desa: {
+    judul: 'Garis Kemiskinan Desa (Rp/hari)',
+    sumbu: 'Garis kemiskinan desa (Rp/orang/hari)',
+    nilai: (v) => (v === null ? null : v / 30),
+    format: (v) => `Rp ${angka(v, 0)}/hari`,
+  },
+  p1: {
+    judul: 'Indeks Kedalaman Kemiskinan (P1)',
+    sumbu: 'Indeks kedalaman kemiskinan (P1)',
+    nilai: (v) => v,
+    format: (v) => angka(v, 2),
+  },
+  p2: {
+    judul: 'Indeks Keparahan Kemiskinan (P2)',
+    sumbu: 'Indeks keparahan kemiskinan (P2)',
+    nilai: (v) => v,
+    format: (v) => angka(v, 2),
+  },
+  gini: {
+    judul: 'Ketimpangan Pengeluaran (Gini Ratio)',
+    sumbu: 'Gini ratio (0 = merata, 1 = timpang)',
+    nilai: (v) => v,
+    format: (v) => angka(v, 3),
+  },
+};
+
+function korelasiPearson(titik) {
+  const n = titik.length;
+  if (n < 2) return 0;
+  const mx = titik.reduce((s, t) => s + t.x, 0) / n;
+  const my = titik.reduce((s, t) => s + t.y, 0) / n;
+  let num = 0;
+  let dx = 0;
+  let dy = 0;
+  titik.forEach((t) => {
+    num += (t.x - mx) * (t.y - my);
+    dx += (t.x - mx) ** 2;
+    dy += (t.y - my) ** 2;
+  });
+  return dx && dy ? num / Math.sqrt(dx * dy) : 0;
+}
+
+const grafikKorelasi = new Chart(el('grafik-korelasi'), {
+  type: 'scatter',
+  data: {
+    datasets: [{
+      label: 'Provinsi',
+      data: [],
+      pointRadius: 5,
+      pointHoverRadius: 7,
+      pointHitRadius: 12,
+      pointBorderColor: WARNA.kartu,
+      pointBorderWidth: 1.5,
+    }],
+  },
+  options: {
+    onClick: (_, elemen) => {
+      if (elemen.length) pilihWilayah(grafikKorelasi.data.datasets[0].data[elemen[0].index].nama);
+    },
+    interaction: { mode: 'nearest', intersect: true },
+    scales: {
+      x: { title: { display: true, text: '' }, border: { display: false }, ticks: { callback: (v) => v } },
+      y: sumbuPersen('Tingkat kemiskinan (P0)'),
+    },
+    plugins: {
+      legend: { display: false },
+      datalabels: {
+        display: (ctx) => {
+          const d = ctx.dataset.data;
+          if (!d.length) return false;
+          const target = pilihan.wilayah !== 'Indonesia'
+            ? pilihan.wilayah
+            : d.reduce((a, b) => (b.x > a.x ? b : a)).nama;
+          return d[ctx.dataIndex].nama === target;
+        },
+        align: 'left',
+        offset: 6,
+        formatter: (titik) => titik.nama,
+      },
+      tooltip: {
+        callbacks: {
+          title: (item) => (item.length ? item[0].raw.nama : ''),
+          label: (ctx) => {
+            const m = METRIK_KONTEKS[el('pilih-metrik-konteks').value];
+            const baris = [` P0: ${persen(ctx.raw.y)}`, ` ${m.judul}: ${m.format(ctx.raw.x)}`];
+            if (ctx.raw.bulanan) baris.push(` Batas bulanan: Rp ${angka(ctx.raw.bulanan, 0)}/kapita/bln`);
+            return baris;
+          },
+        },
+      },
+    },
+  },
+});
+
+const garisGk = (label, warna) => ({
+  label,
+  data: [],
+  borderColor: warna,
+  backgroundColor: warna,
+  borderWidth: 2,
+  pointRadius: 0,
+  pointHoverRadius: 5,
+  tension: 0,
+  segment: {
+    borderDash: (ctx) => (adaBatasPemekaran && ctx.p0DataIndex === INDEKS_PEMEKARAN ? [5, 4] : undefined),
+  },
+});
+
+const grafikTrenGk = new Chart(el('grafik-tren-gk'), {
+  type: 'line',
+  data: {
+    labels: TAHUN,
+    datasets: [
+      garisGk('Perkotaan', WARNA.kota),
+      garisGk('Perdesaan', WARNA.desa),
+    ],
+  },
+  options: {
+    interaction: { mode: 'index', intersect: false },
+    scales: {
+      x: { grid: { display: false }, ticks: { maxRotation: 0 } },
+      y: {
+        beginAtZero: true,
+        border: { display: false },
+        ticks: { callback: (v) => `Rp ${angka(v / 1000, 0)} rb` },
+      },
+    },
+    plugins: {
+      legend: { align: 'start', labels: { usePointStyle: true, pointStyle: 'line' } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => (ctx.raw === null ? '' : ` ${ctx.dataset.label}: Rp ${angka(ctx.raw, 0)}/hari (Rp ${angka(ctx.raw * 30, 0)}/bln)`),
+        },
+      },
+    },
+  },
+});
+
 // ---------- Angka KPI yang naik dari 0 ----------
 const nilaiKpi = {};
 function hitungNaik(id, tujuan, format) {
@@ -271,6 +478,11 @@ function perbaruiKpi(w) {
 
 function perbaruiTren(w) {
   const [desa, total, kota] = grafikTren.data.datasets;
+  const papua = w.nama.startsWith('Papua');
+  const baru = papua && w.persen.total[0] === null;
+  const tanpaDesa = w.persen.desa.every((v) => v === null);
+  adaBatasPemekaran = papua && !baru;
+
   desa.data = w.persen.desa;
   total.data = w.persen.total;
   kota.data = w.persen.kota;
@@ -279,11 +491,13 @@ function perbaruiTren(w) {
   grafikTren.update();
 
   el('judul-tren').textContent = `Tren kemiskinan ${w.nama}`;
-  const papua = w.nama.startsWith('Papua');
-  const baru = papua && w.persen.total[0] === null;
   el('catatan-tren').textContent = baru
     ? 'Provinsi hasil pemekaran. BPS menerbitkan angkanya mulai 2024.'
-    : papua ? 'Sebelum 2024, angka ini mencakup wilayah yang kini menjadi provinsi baru.' : '';
+    : adaBatasPemekaran
+      ? 'Garis putus-putus (2023–2024) menandai pemekaran wilayah; angka sebelum dan sesudah 2024 tidak bisa dibandingkan langsung.'
+      : tanpaDesa
+        ? `${w.nama} tidak memiliki angka perdesaan, sehingga garis total berimpit dengan perkotaan.`
+        : '';
 }
 
 function perbaruiPeringkat(w) {
@@ -363,6 +577,54 @@ function perbaruiTabel(w) {
   el('isi-tabel').replaceChildren(...baris);
 }
 
+function perbaruiKonteks(w) {
+  if (typeof KORELASI === 'undefined') return;
+  const { i } = pilihan;
+  const kode = el('pilih-metrik-konteks').value;
+  const metrik = METRIK_KONTEKS[kode];
+  const isGk = kode.startsWith('gk_');
+
+  const titik = provinsiTahunIni()
+    .map((p) => {
+      const mentah = KORELASI[p.nama]?.[kode]?.[i] ?? null;
+      const x = metrik.nilai(mentah);
+      return x === null ? null : { x, y: p.persen.total[i], nama: p.nama, bulanan: isGk ? mentah : null };
+    })
+    .filter(Boolean);
+
+  const ds = grafikKorelasi.data.datasets[0];
+  ds.data = titik;
+  ds.pointBackgroundColor = titik.map((t) =>
+    (w.nama === 'Indonesia' || t.nama === w.nama ? WARNA.total : WARNA.redup));
+  grafikKorelasi.options.scales.x.title.text = metrik.sumbu;
+  grafikKorelasi.options.scales.x.ticks.callback = (v) =>
+    (isGk ? `Rp ${angka(v / 1000, 0)} rb` : angka(v, kode === 'gini' ? 2 : 1));
+  grafikKorelasi.update();
+
+  const gkWilayah = KORELASI[w.nama];
+  const [gkKota, gkDesa] = grafikTrenGk.data.datasets;
+  gkKota.data = gkWilayah.gk_kota.map((v) => (v === null ? null : v / 30));
+  gkDesa.data = gkWilayah.gk_desa.map((v) => (v === null ? null : v / 30));
+  [gkKota, gkDesa].forEach((d) => { d.pointRadius = TAHUN.map((_, idx) => (idx === i ? 4 : 0)); });
+  grafikTrenGk.update();
+
+  const r = korelasiPearson(titik);
+  const gkNasKota = KORELASI.Indonesia.gk_kota[i];
+  const gkNasDesa = KORELASI.Indonesia.gk_desa[i];
+  el('judul-konteks').textContent = `Di balik garis kemiskinan, ${TAHUN[i]}`;
+  el('judul-korelasi').textContent = `P0 vs ${metrik.judul} (${TAHUN[i]})`;
+  el('judul-tren-gk').textContent = `Tren Garis Kemiskinan ${w.nama} (Rp/hari)`;
+  el('ket-konteks').textContent = isGk
+    ? `Batas nasional ${TAHUN[i]}: Rp ${angka(gkNasKota, 0)}/bln (~Rp ${angka(gkNasKota / 30, 0)}/hari) di kota dan Rp ${angka(gkNasDesa, 0)}/bln (~Rp ${angka(gkNasDesa / 30, 0)}/hari) di desa. Korelasi antarprovinsi: r = ${angka(r, 2)}.`
+    : `Hubungan persentase penduduk miskin (P0) dengan ${metrik.judul} di ${titik.length} provinsi (korelasi r = ${angka(r, 2)}).`;
+
+  const terkecil = titik.reduce((a, b) => (b.x < a.x ? b : a));
+  const terbesar = titik.reduce((a, b) => (b.x > a.x ? b : a));
+  el('catatan-konteks').textContent = isGk
+    ? `Rentang ${TAHUN[i]}: terendah ${terkecil.nama} (${metrik.format(terkecil.x)}), tertinggi ${terbesar.nama} (${metrik.format(terbesar.x)}). Angka per hari dihitung dari batas bulanan ÷ 30.`
+    : `Rentang ${TAHUN[i]}: terendah ${terkecil.nama} (${metrik.format(terkecil.x)}), tertinggi ${terbesar.nama} (${metrik.format(terbesar.x)}).`;
+}
+
 function perbaruiSemua() {
   const w = cariWilayah(pilihan.wilayah);
   perbaruiKpi(w);
@@ -370,6 +632,7 @@ function perbaruiSemua() {
   perbaruiPeringkat(w);
   perbaruiPulau(w);
   perbaruiKotaDesa(w);
+  perbaruiKonteks(w);
   perbaruiTabel(w);
 }
 
@@ -397,6 +660,7 @@ function pilihTahun(i) {
 el('pilih-tahun').replaceChildren(...TAHUN.map((t, i) => new Option(t, i)).reverse());
 el('pilih-tahun').addEventListener('change', (e) => pilihTahun(Number(e.target.value)));
 el('pilih-provinsi').addEventListener('change', (e) => pilihWilayah(e.target.value));
+el('pilih-metrik-konteks').addEventListener('change', () => perbaruiKonteks(cariWilayah(pilihan.wilayah)));
 el('tombol-reset').addEventListener('click', () => {
   pilihan.wilayah = 'Indonesia';
   pilihTahun(TAHUN.length - 1);
