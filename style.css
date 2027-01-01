@@ -128,7 +128,8 @@ h1 em { color: #67835a; font-family: Georgia, "Times New Roman", serif; font-wei
 .tahun-peta { margin-left: auto; font-size: 2.75rem; font-weight: 550; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .legenda-peta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; font-size: .75rem; color: var(--teks-kedua); }
 .legenda-peta .skala { width: 140px; height: 12px; border-radius: 3px; }
-.legenda-peta .kosong::before { content: ""; display: inline-block; width: 12px; height: 12px; margin: 0 6px 0 8px; border-radius: 3px; background: var(--garis); vertical-align: -2px; }
+/* #a9b1ac sama dengan warna garis arsiran di peta.js: --teks-kedua yang dimudakan 45%. */
+.legenda-peta .kosong::before { content: ""; display: inline-block; width: 12px; height: 12px; margin: 0 6px 0 8px; border: 1px solid var(--teks-kedua); border-radius: 3px; background: repeating-linear-gradient(-45deg, var(--kartu) 0 3px, #a9b1ac 3px 4px); vertical-align: -2px; }
 
 /* Peringkat bersebelahan dengan tiga perspektif lain pada layar lebar. */
 .grafik { display: grid; grid-template-columns: 1fr 1.08fr; grid-template-areas: "peringkat tren" "peringkat pulau" "peringkat kotadesa"; gap: 20px; }

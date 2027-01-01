@@ -22,10 +22,30 @@ function campurWarna(a, b, t) {
     .map((k) => Math.round(kanal(a, k) + (kanal(b, k) - kanal(a, k)) * t).toString(16).padStart(2, '0'))
     .join('');
 }
-const TANGGA_WARNA = [WARNA.redup, WARNA.total, campurWarna(WARNA.total, WARNA.teks, 0.7)];
+// Rendah, tengah, tinggi. Warna tengah adalah WARNA.total yang dimudakan 30%, agar jarak antartingkat merata.
+const TANGGA_WARNA = [WARNA.redup, campurWarna(WARNA.total, WARNA.redup, 0.3), WARNA.teks];
+
+// Arsiran untuk provinsi tanpa data, agar tidak tertukar dengan warna terendah.
+// Garisnya WARNA.teksKedua yang dimudakan 45%, supaya tidak terlalu ramai.
+function buatArsiran() {
+  const sisi = 6;
+  const kotak = document.createElement('canvas');
+  kotak.width = sisi;
+  kotak.height = sisi;
+  const ctx = kotak.getContext('2d');
+  ctx.fillStyle = WARNA.kartu;
+  ctx.fillRect(0, 0, sisi, sisi);
+  ctx.strokeStyle = campurWarna(WARNA.teksKedua, WARNA.kartu, 0.45);
+  ctx.beginPath();
+  // Tiga garis miring, agar sambungan antarkotak tidak terputus.
+  [-sisi, 0, sisi].forEach((x) => { ctx.moveTo(x - 1, sisi + 1); ctx.lineTo(x + sisi + 1, -1); });
+  ctx.stroke();
+  return ctx.createPattern(kotak, 'repeat');
+}
+const ARSIRAN = buatArsiran();
 
 function warnaPeta(n) {
-  if (n === null) return WARNA.garis;
+  if (n === null) return ARSIRAN;
   const t = ((n - PERSEN_MIN) / (PERSEN_MAKS - PERSEN_MIN)) * 2;
   return t <= 1
     ? campurWarna(TANGGA_WARNA[0], TANGGA_WARNA[1], t)
@@ -33,8 +53,8 @@ function warnaPeta(n) {
 }
 
 // ---------- Grafik peta (choropleth) ----------
-// Kartu peta baru ditampilkan jika plugin dan data batas wilayah berhasil dimuat.
-const petaSiap = typeof ChartGeo !== 'undefined' && typeof PETA !== 'undefined';
+// Kartu peta baru ditampilkan jika kedua plugin dan data batas wilayah berhasil dimuat.
+const petaSiap = typeof ChartDataLabels !== 'undefined' && typeof ChartGeo !== 'undefined' && typeof PETA !== 'undefined';
 el('kartu-peta').hidden = !petaSiap;
 
 // Garis tepi provinsi terpilih digambar paling akhir, agar tidak tertutup provinsi tetangganya.
@@ -47,10 +67,14 @@ const garisTerpilih = {
     ctx.save();
     ctx.beginPath();
     chart.scales.projection.geoPath.context(ctx)(titik.feature);
-    ctx.strokeStyle = WARNA.teks;
-    ctx.lineWidth = 2.5;
     ctx.lineJoin = 'round';
-    ctx.stroke();
+    const tebalGaris = chart.width < 600 ? 1.2 : 2.5; // lebih tipis di HP, agar warnanya tidak tertutup
+    // Lapisan putih di bawahnya membuat garis tetap terlihat di provinsi yang gelap.
+    [[WARNA.kartu, tebalGaris * 2.4], [WARNA.teks, tebalGaris]].forEach(([warna, tebal]) => {
+      ctx.strokeStyle = warna;
+      ctx.lineWidth = tebal;
+      ctx.stroke();
+    });
     ctx.restore();
   },
 };
@@ -62,7 +86,6 @@ const grafikPeta = petaSiap ? new Chart(el('grafik-peta'), {
     datasets: [{
       outline: PETA,
       data: PETA.features.map((f) => ({ feature: f, value: null })),
-      borderColor: WARNA.kartu,
       borderWidth: 0.5,
     }],
   },
@@ -104,6 +127,8 @@ function perbaruiPeta() {
   const nilai = grafikPeta.data.labels.map((nama) => cariWilayah(nama).persen.total[i]);
   data.data.forEach((titik, k) => { titik.value = nilai[k]; });
   data.backgroundColor = nilai.map(warnaPeta);
+  // Provinsi yang diarsir diberi garis batas gelap, karena garis putih tidak terlihat di sana.
+  data.borderColor = nilai.map((n) => (n === null ? WARNA.teksKedua : WARNA.kartu));
   grafikPeta.update();
 
   const urut = provinsiTahunIni().sort((a, b) => b.persen.total[i] - a.persen.total[i]);
